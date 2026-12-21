@@ -1,0 +1,683 @@
+// use prisma-8
+
+capabilities {
+  +postgres18
+  +postgresDriver
+}
+
+// ==========================================
+// 1. USER MANAGEMENT
+// ==========================================
+
+model Role {
+  id          Uuid @id @onCreate(uuid())
+  name        String   @unique
+  description String?
+  users       User[]
+  createdAt   DateTime @default(now()) @onCreate(now())
+}
+
+model User {
+  id           Uuid @id @onCreate(uuid())
+  username     String   @unique
+  email        String?  @unique
+  passwordHash String
+  fullName     String
+  isActive     Boolean  @default(true)
+
+  roleId Uuid
+  role   Role   @relation(fields: [roleId], references: [id])
+
+  sessions UserSession[]
+
+  otpRecords          UserOtp[]
+  passwordResetTokens PasswordResetToken[]
+
+  createdAt DateTime @default(now()) @onCreate(now())
+  updatedAt temporal.UpdatedAt
+
+  createdCategories Category[] @relation("CategoryCreatedBy")
+  createdProducts   Product[]  @relation("ProductCreatedBy")
+  createdSuppliers  Supplier[] @relation("SupplierCreatedBy")
+  createdPurchases  Purchase[] @relation("PurchaseCreatedBy")
+  createdSales      Sale[]     @relation("SaleCreatedBy")
+
+  createdCustomers Customer[] @relation("CustomerCreatedBy")
+
+  createdExternalSales ExternalSale[] @relation("ExternalSaleCreatedBy")
+  createdCheques      Cheque[]       @relation("ChequeCreatedBy")
+  createdCreditBills  CreditBill[]   @relation("CreditBillCreatedBy")
+  createdCreditPayments CreditPayment[] @relation("CreditPaymentCreatedBy")
+  createdReturnBills  ReturnBill[]   @relation("ReturnBillCreatedBy")
+
+  createdSettings SystemSetting[] @relation("SettingUpdatedBy")
+
+  auditLogs         AuditLog[]
+  stockTransactions StockTransaction[] @relation("StockTransactionCreatedBy")
+  salePayments      SalePayment[] @relation("SalePaymentCreatedBy")
+  chequeTransactions ChequeTransaction[] @relation("ChequeTransactionCreatedBy")
+  attachments       Attachment[]
+}
+
+model UserOtp {
+  id            Uuid @id @onCreate(uuid())
+  userId        Uuid
+  codeHash      String
+  expiresAt     DateTime
+  attempts      Int @default(0)
+  consumedAt    DateTime?
+  invalidatedAt DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @onCreate(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model PasswordResetToken {
+  id        Uuid @id @onCreate(uuid())
+  userId    Uuid
+  tokenHash String @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @onCreate(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model UserSession {
+  id        Uuid @id @onCreate(uuid())
+  userId    Uuid
+  tokenHash String   @unique
+  expiresAt DateTime
+  revokedAt DateTime?
+  ipAddress String?
+  userAgent String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @onCreate(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+// ==========================================
+// AUTH RATE LIMITING
+// ==========================================
+
+model AuthRateLimit {
+  id             Uuid @id @onCreate(uuid())
+  scope          String
+  keyHash        String
+  attempts       Int @default(0)
+  windowStartedAt DateTime
+  blockedUntil   DateTime?
+  updatedAt      DateTime @default(now()) @onCreate(now())
+
+  @@unique([scope, keyHash])
+  @@index([blockedUntil])
+}
+
+// ==========================================
+// 2. MASTER DATA
+// ==========================================
+
+model Category {
+  id           Uuid @id @onCreate(uuid())
+  categoryName String   @unique
+  description  String?
+  isActive     Boolean  @default(true)
+
+  createdAt   DateTime @default(now()) @onCreate(now())
+  createdById Uuid?
+  createdBy   User?    @relation("CategoryCreatedBy", fields: [createdById], references: [id])
+
+  products Product[]
+}
+
+model Unit {
+  id       Uuid @id @onCreate(uuid())
+  unitName String   @unique
+  unitCode String   @unique
+  isActive Boolean  @default(true)
+
+  products Product[]
+}
+
+model Case {
+  id       Uuid @id @onCreate(uuid())
+  caseName String   @unique
+  caseCode String?  @unique
+  isActive Boolean  @default(true)
+
+  products Product[]
+}
+
+model Product {
+  id          Uuid @id @onCreate(uuid())
+  productName String
+  sku         String  @unique
+
+  categoryId Uuid?
+  category   Category? @relation(fields: [categoryId], references: [id])
+
+  baseUnitId Uuid
+  baseUnit   Unit   @relation(fields: [baseUnitId], references: [id])
+
+  caseId Uuid?
+  case   Case?   @relation(fields: [caseId], references: [id])
+
+    unitsPerCase NumericBigNumber(12, 3)? @default(0) 
+    minimumStock NumericBigNumber(12, 3)  @default(0) 
+    sellingPrice NumericBigNumber(14, 2)? @default(0) 
+
+  isActive Boolean @default(true)
+
+  createdAt   DateTime @default(now()) @onCreate(now())
+  createdById Uuid?
+  createdBy   User?    @relation("ProductCreatedBy", fields: [createdById], references: [id])
+  updatedAt   temporal.UpdatedAt
+
+  inventory         Inventory?
+  purchaseItems     PurchaseItem[]
+  stockTransactions StockTransaction[]
+  saleItems         SaleItem[]
+
+  @@index([productName])
+  @@index([categoryId])
+}
+
+// ==========================================
+// 3. SUPPLIERS & PURCHASES
+// ==========================================
+
+model Supplier {
+  id            Uuid @id @onCreate(uuid())
+  supplierName  String
+  supplierCode  String? @unique
+  contactPerson String?
+  telephone     String?
+  email         String?
+  address       String?
+  description   String?
+
+  isActive Boolean @default(true)
+
+  createdAt   DateTime @default(now()) @onCreate(now())
+  createdById Uuid?
+  createdBy   User?    @relation("SupplierCreatedBy", fields: [createdById], references: [id])
+  updatedAt   temporal.UpdatedAt
+
+  purchases Purchase[]
+
+  @@index([supplierName])
+}
+
+model Purchase {
+  id             Uuid @id @onCreate(uuid())
+  purchaseNumber String   @unique
+  supplierId     Uuid
+  supplier       Supplier @relation(fields: [supplierId], references: [id])
+
+  supplierInvoiceNo String?
+  purchaseDate      DateTime
+
+    subtotal NumericBigNumber(14, 2) @default(0) 
+    discount NumericBigNumber(14, 2) @default(0) 
+    taxAmount NumericBigNumber(14, 2) @default(0) 
+    totalAmount NumericBigNumber(14, 2) @default(0) 
+    paidAmount NumericBigNumber(14, 2) @default(0) 
+    balanceAmount NumericBigNumber(14, 2) @default(0) 
+
+  status String @default("DRAFT")
+  notes  String?
+
+  createdAt   DateTime @default(now()) @onCreate(now())
+  createdById Uuid
+  createdBy   User     @relation("PurchaseCreatedBy", fields: [createdById], references: [id])
+  updatedAt   temporal.UpdatedAt
+
+  items PurchaseItem[]
+
+  @@index([supplierId, purchaseDate])
+  @@index([status])
+}
+
+model PurchaseItem {
+  id         Uuid @id @onCreate(uuid())
+  purchaseId Uuid
+  purchase   Purchase @relation(fields: [purchaseId], references: [id], onDelete: Cascade)
+
+  productId Uuid
+  product   Product @relation(fields: [productId], references: [id])
+
+    caseQuantity NumericBigNumber(12, 3) @default(0) 
+    additionalQuantity NumericBigNumber(12, 3) @default(0) 
+    unitsPerCase NumericBigNumber(12, 3) @default(0) 
+  baseQuantity       NumericBigNumber(12, 3)
+
+  // Cost per Base Unit
+  unitCost NumericBigNumber(14, 4)
+
+    discount NumericBigNumber(14, 2)  @default(0) 
+  totalAmount NumericBigNumber(14, 2)
+  createdAt   DateTime @default(now()) @onCreate(now())
+
+  @@index([purchaseId])
+  @@index([productId])
+}
+
+// ==========================================
+// 4. INVENTORY
+// ==========================================
+
+model Inventory {
+  id        Uuid @id @onCreate(uuid())
+    productId Uuid  @unique 
+  product   Product @relation(fields: [productId], references: [id])
+
+    quantity NumericBigNumber(12, 3) @default(0) 
+    averageCost NumericBigNumber(14, 4) @default(0) 
+    stockValue NumericBigNumber(14, 2) @default(0) 
+
+  updatedAt temporal.UpdatedAt
+}
+
+model StockTransaction {
+  id        Uuid @id @onCreate(uuid())
+  productId Uuid
+  product   Product @relation(fields: [productId], references: [id])
+
+  transactionType String
+  referenceType   String?
+  referenceId     Uuid?
+
+    quantityIn NumericBigNumber(12, 3) @default(0) 
+    quantityOut NumericBigNumber(12, 3) @default(0) 
+
+  unitCost  NumericBigNumber(14, 4)?
+  totalCost NumericBigNumber(14, 2)?
+
+  balanceAfter NumericBigNumber(12, 3)
+  notes        String?
+
+  createdAt   DateTime @default(now()) @onCreate(now())
+  createdById Uuid?
+  createdBy   User?    @relation("StockTransactionCreatedBy", fields: [createdById], references: [id])
+
+  @@index([productId, createdAt])
+  @@index([referenceType, referenceId])
+}
+
+// ==========================================
+// 5. CUSTOMERS
+// ==========================================
+
+model Customer {
+  id           Uuid @id @onCreate(uuid())
+  customerCode String  @unique
+  customerName String
+  telephone    String?
+  email        String?
+  address      String?
+
+  creditLimit NumericBigNumber(14, 2)?
+  description String?
+
+  isActive Boolean @default(true)
+
+  createdAt   DateTime @default(now()) @onCreate(now())
+  createdById Uuid?
+  createdBy   User?    @relation("CustomerCreatedBy", fields: [createdById], references: [id])
+  updatedAt   temporal.UpdatedAt
+
+  sales       Sale[]
+  creditBills CreditBill[]
+
+  @@index([customerName])
+  @@index([telephone])
+}
+
+// ==========================================
+// 6. POS SALES
+// ==========================================
+
+model Sale {
+  id            Uuid @id @onCreate(uuid())
+  invoiceNumber String   @unique
+
+  customerId Uuid?
+  customer   Customer? @relation(fields: [customerId], references: [id])
+
+  saleDate DateTime
+
+    subtotal NumericBigNumber(14, 2) @default(0) 
+    discountAmount NumericBigNumber(14, 2) @default(0) 
+    taxAmount NumericBigNumber(14, 2) @default(0) 
+    totalAmount NumericBigNumber(14, 2) @default(0) 
+    paidAmount NumericBigNumber(14, 2) @default(0) 
+    balanceAmount NumericBigNumber(14, 2) @default(0) 
+
+  paymentStatus String @default("UNPAID")
+  saleStatus    String @default("COMPLETED")
+  notes         String?
+
+  createdAt   DateTime @default(now()) @onCreate(now())
+  createdById Uuid
+  createdBy   User     @relation("SaleCreatedBy", fields: [createdById], references: [id])
+
+  items    SaleItem[]
+  payments SalePayment[]
+
+  @@index([saleDate])
+  @@index([customerId, saleDate])
+  @@index([paymentStatus, saleStatus])
+}
+
+model SaleItem {
+  id     Uuid @id @onCreate(uuid())
+  saleId Uuid
+  sale   Sale   @relation(fields: [saleId], references: [id], onDelete: Cascade)
+
+  productId Uuid
+  product   Product @relation(fields: [productId], references: [id])
+
+    caseQuantity NumericBigNumber(12, 3) @default(0) 
+    unitQuantity NumericBigNumber(12, 3) @default(0) 
+    unitsPerCase NumericBigNumber(12, 3) @default(0) 
+  baseQuantity  NumericBigNumber(12, 3)
+
+  unitType String
+
+  // Selling price per Base Unit
+  unitPrice NumericBigNumber(14, 4)
+
+    discountAmount NumericBigNumber(14, 2) @default(0) 
+  totalAmount    NumericBigNumber(14, 2)
+
+  // WAC snapshot per Base Unit
+  costPrice NumericBigNumber(14, 4)
+
+  createdAt DateTime @default(now()) @onCreate(now())
+
+  @@index([saleId])
+  @@index([productId])
+}
+
+model SalePayment {
+  id     Uuid @id @onCreate(uuid())
+  saleId Uuid
+  sale   Sale   @relation(fields: [saleId], references: [id], onDelete: Cascade)
+
+  paymentMethod   String
+  amount          NumericBigNumber(14, 2)
+  referenceNumber String?
+  paymentDate     DateTime @default(now())
+  notes           String?
+
+  createdAt   DateTime @default(now()) @onCreate(now())
+  createdById Uuid?
+  createdBy   User?    @relation("SalePaymentCreatedBy", fields: [createdById], references: [id])
+
+  @@index([saleId, paymentDate])
+}
+
+// ==========================================
+// 7. EXTERNAL SALES
+// ==========================================
+
+model ExternalSale {
+  id           Uuid @id @onCreate(uuid())
+  summaryNumber String  @unique
+  summaryDate  DateTime
+  areaName     String?
+  routeName    String?
+  notes        String?
+
+  createdAt   DateTime @default(now()) @onCreate(now())
+  createdById Uuid
+  createdBy   User     @relation("ExternalSaleCreatedBy", fields: [createdById], references: [id])
+
+  items ExternalSaleItem[]
+
+  @@index([summaryDate])
+}
+
+model ExternalSaleItem {
+  id             Uuid @id @onCreate(uuid())
+  externalSaleId Uuid
+  externalSale   ExternalSale @relation(fields: [externalSaleId], references: [id], onDelete: Cascade)
+
+  dealerName     String
+  billNumber     String?
+
+    grossSale NumericBigNumber(14, 2) @default(0) 
+    discount NumericBigNumber(14, 2) @default(0) 
+    marketReturn NumericBigNumber(14, 2) @default(0) 
+    rotation NumericBigNumber(14, 2) @default(0) 
+    netSale NumericBigNumber(14, 2) @default(0) 
+    creditGiven NumericBigNumber(14, 2) @default(0) 
+    cashCollection NumericBigNumber(14, 2) @default(0) 
+
+  chequeNumber String?
+    chequeAmount NumericBigNumber(14, 2) @default(0) 
+
+  createdAt DateTime @default(now()) @onCreate(now())
+
+  @@index([externalSaleId])
+  @@index([dealerName])
+}
+
+// ==========================================
+// 8. CHEQUE MANAGEMENT
+// ==========================================
+
+model Cheque {
+  id              Uuid @id @onCreate(uuid())
+  chequeNumber    String
+  chequeType      String
+  bankName        String
+  branchName      String?
+  partyName       String
+  chequeDate      DateTime
+  receivedDate    DateTime?
+  amount          NumericBigNumber(14, 2)
+  status          String
+  referenceNumber String?
+  notes           String?
+
+  createdAt   DateTime @default(now()) @onCreate(now())
+  createdById Uuid
+  createdBy   User     @relation("ChequeCreatedBy", fields: [createdById], references: [id])
+  updatedAt   temporal.UpdatedAt
+
+  transactions ChequeTransaction[]
+
+  @@index([chequeNumber])
+  @@index([status, chequeDate])
+  @@index([partyName])
+}
+
+model ChequeTransaction {
+  id       Uuid @id @onCreate(uuid())
+  chequeId Uuid
+  cheque   Cheque @relation(fields: [chequeId], references: [id], onDelete: Cascade)
+
+  transactionType String
+  previousStatus  String?
+  newStatus       String
+  transactionDate DateTime @default(now())
+  notes           String?
+
+  createdById Uuid?
+  createdBy   User?   @relation("ChequeTransactionCreatedBy", fields: [createdById], references: [id])
+
+  @@index([chequeId, transactionDate])
+}
+
+// ==========================================
+// 9. CREDIT BILL MANAGEMENT
+// ==========================================
+
+model CreditBill {
+  id         Uuid @id @onCreate(uuid())
+  billNumber String   @unique
+
+  customerId Uuid
+  customer   Customer @relation(fields: [customerId], references: [id])
+
+  billDate DateTime
+  dueDate  DateTime?
+
+  totalAmount   NumericBigNumber(14, 2)
+    paidAmount NumericBigNumber(14, 2) @default(0) 
+  balanceAmount NumericBigNumber(14, 2)
+
+  status String @default("UNPAID")
+  notes  String?
+
+  createdAt   DateTime @default(now()) @onCreate(now())
+  createdById Uuid
+  createdBy   User     @relation("CreditBillCreatedBy", fields: [createdById], references: [id])
+  updatedAt   temporal.UpdatedAt
+
+  payments CreditPayment[]
+
+  @@index([customerId, billDate])
+  @@index([status, dueDate])
+}
+
+model CreditPayment {
+  id           Uuid @id @onCreate(uuid())
+  creditBillId Uuid
+  creditBill   CreditBill @relation(fields: [creditBillId], references: [id])
+
+  receiptNumber   String   @unique
+  paymentDate     DateTime @default(now())
+  paymentMethod   String
+  amount          NumericBigNumber(14, 2)
+  referenceNumber String?
+  notes           String?
+
+  createdAt   DateTime @default(now()) @onCreate(now())
+  createdById Uuid
+  createdBy   User     @relation("CreditPaymentCreatedBy", fields: [createdById], references: [id])
+
+  @@index([creditBillId, paymentDate])
+}
+
+// ==========================================
+// 10. RETURN BILL MANAGEMENT
+// ==========================================
+
+model ReturnBill {
+  id                 Uuid @id @onCreate(uuid())
+  returnNumber       String   @unique
+  originalBillNumber String?
+  dealerName         String
+  returnDate         DateTime
+
+    subtotal NumericBigNumber(14, 2) @default(0) 
+    discountAmount NumericBigNumber(14, 2) @default(0) 
+    totalAmount NumericBigNumber(14, 2) @default(0) 
+
+  returnReason String?
+  notes        String?
+
+  createdAt   DateTime @default(now()) @onCreate(now())
+  createdById Uuid
+  createdBy   User     @relation("ReturnBillCreatedBy", fields: [createdById], references: [id])
+
+  items ReturnBillItem[]
+
+  @@index([returnDate])
+  @@index([dealerName])
+  @@index([originalBillNumber])
+}
+
+model ReturnBillItem {
+  id           Uuid @id @onCreate(uuid())
+  returnBillId Uuid
+  returnBill   ReturnBill @relation(fields: [returnBillId], references: [id], onDelete: Cascade)
+
+  itemName     String
+    caseQuantity NumericBigNumber(12, 3) @default(0) 
+    unitQuantity NumericBigNumber(12, 3) @default(0) 
+    unitsPerCase NumericBigNumber(12, 3) @default(0) 
+
+  totalUnit  NumericBigNumber(12, 3)
+  unitPrice  NumericBigNumber(14, 4)
+  totalAmount NumericBigNumber(14, 2)
+
+  @@index([returnBillId])
+}
+
+// ==========================================
+// 11. SYSTEM MANAGEMENT
+// ==========================================
+
+model SystemSetting {
+  id           Uuid @id @onCreate(uuid())
+  settingKey   String  @unique
+  settingValue String?
+  description  String?
+
+  updatedAt   temporal.UpdatedAt
+  updatedById Uuid?
+  updatedBy   User?    @relation("SettingUpdatedBy", fields: [updatedById], references: [id])
+}
+
+model AuditLog {
+  id         Uuid @id @onCreate(uuid())
+  userId     Uuid?
+  user       User?   @relation(fields: [userId], references: [id])
+
+  module    String
+  action    String
+  tableName String
+  recordId  Uuid?
+
+  oldValues Json?
+  newValues Json?
+  ipAddress String?
+
+  createdAt DateTime @default(now()) @onCreate(now())
+
+  @@index([module, createdAt])
+  @@index([tableName, recordId])
+  @@index([userId, createdAt])
+}
+
+model NumberSequence {
+  id            Uuid @id @onCreate(uuid())
+  documentType  String @unique
+  prefix        String
+  currentNumber BigInt @default(0)
+  numberLength  Int    @default(5)
+
+  updatedAt temporal.UpdatedAt
+}
+
+model Attachment {
+  id       Uuid @id @onCreate(uuid())
+  module   String
+  recordId Uuid
+
+  fileName String
+  fileUrl  String
+  fileType String?
+  fileSize BigInt?
+
+  uploadedAt   DateTime @default(now()) @onCreate(now())
+  uploadedById Uuid?
+  uploadedBy   User?    @relation(fields: [uploadedById], references: [id])
+
+  @@index([module, recordId])
+}
