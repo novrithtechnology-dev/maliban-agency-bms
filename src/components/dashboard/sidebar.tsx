@@ -36,46 +36,46 @@ const navigation = [
         href: "/master-files/products",
         icon: Package,
       },
-      {
-        name: "Customers",
-        href: "/master-files/customers",
-        icon: ShoppingCart,
-      },
-      {
-        name: "Purchases",
-        href: "/purchases",
-        icon: ShoppingCart,
-      },
-      {
-        name: "Inventory",
-        href: "/inventory",
-        icon: Warehouse,
-      },
-      {
-        name: "POS / Sales",
-        href: "/sales",
-        icon: Monitor,
-      },
-      {
-        name: "External Sales",
-        href: "/external-sales",
-        icon: TrendingUp,
-      },
-      {
-        name: "Cheques",
-        href: "/cheques",
-        icon: Receipt,
-      },
-      {
-        name: "Credit Bills",
-        href: "/credit-bills",
-        icon: CreditCard,
-      },
-      {
-        name: "Reports",
-        href: "/reports",
-        icon: BarChart3,
-      },
+      // {
+      //   name: "Customers",
+      //   href: "/master-files/customers",
+      //   icon: ShoppingCart,
+      // },
+      // {
+      //   name: "Purchases",
+      //   href: "/purchases",
+      //   icon: ShoppingCart,
+      // },
+      // {
+      //   name: "Inventory",
+      //   href: "/inventory",
+      //   icon: Warehouse,
+      // },
+      // {
+      //   name: "POS / Sales",
+      //   href: "/sales",
+      //   icon: Monitor,
+      // },
+      // {
+      //   name: "External Sales",
+      //   href: "/external-sales",
+      //   icon: TrendingUp,
+      // },
+      // {
+      //   name: "Cheques",
+      //   href: "/cheques",
+      //   icon: Receipt,
+      // },
+      // {
+      //   name: "Credit Bills",
+      //   href: "/credit-bills",
+      //   icon: CreditCard,
+      // },
+      // {
+      //   name: "Reports",
+      //   href: "/reports",
+      //   icon: BarChart3,
+      // },
     ],
   },
 ];
