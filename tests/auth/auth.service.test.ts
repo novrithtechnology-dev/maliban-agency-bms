@@ -64,14 +64,9 @@ vi.mock("@/modules/auth/auth.utils", () => ({
 // RESEND MOCK
 // ============================================
 
-vi.mock("resend", () => ({
-  Resend: class {
-    emails = {
-      send: mocks.sendEmail,
-    };
-  },
+vi.mock("@/lib/email/email.service", () => ({
+  sendEmail: mocks.sendEmail,
 }));
-
 // ============================================
 // SERVICE IMPORTS
 // ============================================
@@ -124,7 +119,6 @@ const mockSession = {
 beforeEach(() => {
   vi.clearAllMocks();
 
-  process.env.RESEND_API_KEY = "test-api-key";
   process.env.EMAIL_FROM = "test@example.com";
   process.env.NEXT_PUBLIC_APP_URL = "http://localhost:3000";
 
@@ -154,10 +148,7 @@ beforeEach(() => {
 
   mocks.createSession.mockResolvedValue(mockSession);
 
-  mocks.sendEmail.mockResolvedValue({
-    data: { id: "email-001" },
-    error: null,
-  });
+  mocks.sendEmail.mockResolvedValue(undefined);
 
   mocks.createPasswordResetToken.mockResolvedValue({
     id: "reset-001",

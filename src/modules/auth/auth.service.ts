@@ -1,4 +1,4 @@
-import { Resend } from "resend";
+import { sendEmail } from "@/lib/email/email.service";
 
 import {
   AUTH_CONSTANTS,
@@ -52,33 +52,6 @@ import { AppError } from "@/lib/errors/app-error";
 // ============================================
 // EMAIL
 // ============================================
-
-async function sendEmail(data: {
-  to: string;
-  subject: string;
-  html: string;
-}) {
-  const apiKey = process.env.RESEND_API_KEY;
-  const from = process.env.EMAIL_FROM;
-
-  if (!apiKey || !from) {
-    throw new Error("Email service configuration is missing.");
-  }
-
-  const resend = new Resend(apiKey);
-
-  const { error } = await resend.emails.send({
-    from,
-    to: data.to,
-    subject: data.subject,
-    html: data.html,
-  });
-
-  if (error) {
-    console.error("Email delivery failed:", error);
-    throw new Error("Unable to send email.");
-  }
-}
 
 async function sendOtpEmail(email: string, otp: string) {
   await sendEmail({
