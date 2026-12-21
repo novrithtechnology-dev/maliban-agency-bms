@@ -1,4 +1,4 @@
-import { NextRequest } from "next/server";
+import { NextRequest, connection } from "next/server";
 
 import { requireAuth } from "@/lib/auth/session";
 
@@ -23,6 +23,8 @@ import {
 // ============================================
 
 export async function GET(request: NextRequest) {
+  await connection();
+
   try {
     await requireAuth();
 

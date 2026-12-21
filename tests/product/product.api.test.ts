@@ -1,5 +1,18 @@
+import { vi } from "vitest";
+
+vi.mock("next/server", async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import("next/server")>();
+
+  return {
+    ...actual,
+    connection: vi.fn().mockResolvedValue(undefined),
+  };
+});
+
+
 import { NextRequest } from "next/server";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it} from "vitest";
 
 // ============================================
 // VALID UUID CONSTANTS

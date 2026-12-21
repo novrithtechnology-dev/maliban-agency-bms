@@ -2,13 +2,21 @@ import OverviewCards from "@/components/dashboard/overview-cards";
 import SalesChart from "@/components/dashboard/sales-chart";
 import RecentTransactions from "@/components/dashboard/recent-transactions";
 import LowStockAlerts from "@/components/dashboard/low-stock-alerts";
+import { Suspense } from "react";
+import { io } from "next/cache";
 
-export default function DashboardPage() {
-  const currentDate = new Intl.DateTimeFormat("en-GB", {
-    day: "2-digit",
+async function CurrentMonth() {
+  await io();
+
+  const currentMonth = new Intl.DateTimeFormat("en-US", {
     month: "long",
     year: "numeric",
   }).format(new Date());
+
+  return <>{currentMonth}</>;
+}
+
+export default function DashboardPage() {
 
   return (
     <div className="space-y-6">
@@ -25,7 +33,9 @@ export default function DashboardPage() {
         </div>
 
         <div className="rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm text-gray-700">
-          {currentDate}
+          <Suspense fallback="Loading...">
+            <CurrentMonth />
+          </Suspense>
         </div>
       </div>
 

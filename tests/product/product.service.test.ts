@@ -1,4 +1,4 @@
-import { countCategories, countProducts, createProduct, findActiveCases, findActiveCategories, findActiveUnits, findAllProducts, findCaseById, findCategoryById, findProductById, findProductBySku, findProductBySkuExceptId, findUnitById, softDeleteProduct, updateProduct } from "@/modules/products/product.repository";
+import { countCategories, countProducts, createProduct, findActiveCases, findActiveCategories, findActiveUnits, findAllInventories, findAllProducts, findCaseById, findCategoryById, findProductById, findProductBySku, findProductBySkuExceptId, findUnitById, softDeleteProduct, updateProduct } from "@/modules/products/product.repository";
 import { createProductService, deleteProductService, getProductByIdService, getProductOptionsService, getProductsService, getProductSummaryService, updateProductService } from "@/modules/products/product.service";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -19,6 +19,7 @@ vi.mock("@/modules/products/product.repository", () => ({
   updateProduct: vi.fn(),
   countProducts: vi.fn(),
   countCategories: vi.fn(),
+  findAllInventories: vi.fn(),
 }));
 
 const mockProduct = {
@@ -740,19 +741,22 @@ describe("getProductSummaryService", () => {
       ] as never,
     );
 
+    vi.mocked(findAllInventories).mockResolvedValue([] as never);
+
     const result = await getProductSummaryService();
 
     expect(result).toEqual({
       totalProducts: 2,
       totalCategories: 1,
       inactiveProducts: 1,
-      lowStock: 0,
+      lowStock: 2,
     });
   });
 
   it("should return zero counts when no records exist", async () => {
     vi.mocked(countProducts).mockResolvedValue([] as never);
     vi.mocked(countCategories).mockResolvedValue([] as never);
+    vi.mocked(findAllInventories).mockResolvedValue([] as never);
 
     const result = await getProductSummaryService();
 
