@@ -76,6 +76,10 @@
       "model": "PurchaseItem",
       "namespace": "public"
     },
+    "PurchaseNumberCounter": {
+      "model": "PurchaseNumberCounter",
+      "namespace": "public"
+    },
     "ReturnBill": {
       "model": "ReturnBill",
       "namespace": "public"
@@ -2759,6 +2763,17 @@
                   "kind": "scalar"
                 }
               },
+              "sellingPrice": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 14,
+                    "scale": 2
+                  }
+                }
+              },
               "totalAmount": {
                 "nullable": false,
                 "type": {
@@ -2853,6 +2868,9 @@
                 "purchaseId": {
                   "column": "purchaseId"
                 },
+                "sellingPrice": {
+                  "column": "sellingPrice"
+                },
                 "totalAmount": {
                   "column": "totalAmount"
                 },
@@ -2865,6 +2883,37 @@
               },
               "namespaceId": "public",
               "table": "PurchaseItem"
+            }
+          },
+          "PurchaseNumberCounter": {
+            "fields": {
+              "lastNumber": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "year": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "fields": {
+                "lastNumber": {
+                  "column": "lastNumber"
+                },
+                "year": {
+                  "column": "year"
+                }
+              },
+              "namespaceId": "public",
+              "table": "PurchaseNumberCounter"
             }
           },
           "ReturnBill": {
@@ -7377,6 +7426,19 @@
                   "dataType": "pg/uuid",
                   "nullable": false
                 },
+                "sellingPrice": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "dataType": "pg/numeric",
+                  "default": {
+                    "kind": "literal",
+                    "value": "0.00"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 14,
+                    "scale": 2
+                  }
+                },
                 "totalAmount": {
                   "codecId": "pg/numeric-bignumber@1",
                   "dataType": "pg/numeric",
@@ -7471,6 +7533,32 @@
               "primaryKey": {
                 "columns": [
                   "id"
+                ]
+              },
+              "uniques": []
+            },
+            "PurchaseNumberCounter": {
+              "columns": {
+                "lastNumber": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                },
+                "year": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "year"
                 ]
               },
               "uniques": []
@@ -9157,7 +9245,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "e41c3e8570679ad6f119b6ee2038d8beb36ad7f72ad887fd83237b465160d17f"
+    "storageHash": "c788395c9eb8b52e308c7971618ce0984dd508d6071329992504b697ee23d8f7"
   },
   "execution": {
     "executionHash": "095a9466baa9dfde35c2bed1bac899409f3dbc11684fbf937051231b4fa41505",

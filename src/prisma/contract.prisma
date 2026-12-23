@@ -220,6 +220,11 @@ model Supplier {
   @@index([supplierName])
 }
 
+model PurchaseNumberCounter {
+  year       Int @id
+  lastNumber Int @default(0)
+}
+
 model Purchase {
   id             Uuid @id @onCreate(uuid())
   purchaseNumber String   @unique
@@ -264,7 +269,8 @@ model PurchaseItem {
   baseQuantity       NumericBigNumber(12, 3)
 
   // Cost per Base Unit
-  unitCost NumericBigNumber(14, 4)
+  unitCost    NumericBigNumber(14, 4)
+  sellingPrice NumericBigNumber(14, 2) @default(0)
 
     discount NumericBigNumber(14, 2)  @default(0) 
   totalAmount NumericBigNumber(14, 2)

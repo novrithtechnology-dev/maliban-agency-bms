@@ -1,0 +1,72 @@
+[
+  {
+    "id": "column.public.PurchaseItem.sellingPrice",
+    "label": "Add column \"sellingPrice\" to \"PurchaseItem\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "sellingPrice",
+        "table": "PurchaseItem"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"sellingPrice\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "PurchaseItem",
+          "sellingPrice"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"sellingPrice\" on \"PurchaseItem\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"sellingPrice\"",
+        "sql": "ALTER TABLE \"public\".\"PurchaseItem\" ADD COLUMN \"sellingPrice\" numeric(14,2) DEFAULT '0'::numeric(14,2) NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"sellingPrice\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "PurchaseItem",
+          "sellingPrice"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"sellingPrice\" on \"PurchaseItem\""
+        }
+      },
+      {
+        "description": "verify column \"sellingPrice\" has type \"numeric(14,2)\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "PurchaseItem",
+          "sellingPrice",
+          "numeric(14,2)"
+        ]
+      },
+      {
+        "description": "verify column \"sellingPrice\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "PurchaseItem",
+          "sellingPrice",
+          "NO"
+        ]
+      }
+    ]
+  }
+]

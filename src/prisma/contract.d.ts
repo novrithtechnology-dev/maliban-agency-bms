@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'e41c3e8570679ad6f119b6ee2038d8beb36ad7f72ad887fd83237b465160d17f'>;
+  StorageHashBase<'c788395c9eb8b52e308c7971618ce0984dd508d6071329992504b697ee23d8f7'>;
 export type ExecutionHash =
   ExecutionHashBase<'095a9466baa9dfde35c2bed1bac899409f3dbc11684fbf937051231b4fa41505'>;
 export type ProfileHash =
@@ -588,12 +588,18 @@ export namespace Models {
     id: FieldOutputTypes['public']['PurchaseItem']['id'];
     productId: FieldOutputTypes['public']['PurchaseItem']['productId'];
     purchaseId: FieldOutputTypes['public']['PurchaseItem']['purchaseId'];
+    sellingPrice: FieldOutputTypes['public']['PurchaseItem']['sellingPrice'];
     totalAmount: FieldOutputTypes['public']['PurchaseItem']['totalAmount'];
     unitCost: FieldOutputTypes['public']['PurchaseItem']['unitCost'];
     unitsPerCase: FieldOutputTypes['public']['PurchaseItem']['unitsPerCase'];
     product: public_Product;
     purchase: public_Purchase;
     readonly [RelationKeys]?: 'product' | 'purchase';
+  };
+  export type public_PurchaseNumberCounter = {
+    lastNumber: FieldOutputTypes['public']['PurchaseNumberCounter']['lastNumber'];
+    year: FieldOutputTypes['public']['PurchaseNumberCounter']['year'];
+    readonly [RelationKeys]?: never;
   };
   export type public_ReturnBill = {
     createdAt: FieldOutputTypes['public']['ReturnBill']['createdAt'];
@@ -840,6 +846,7 @@ export declare const models: {
     Product: Models.public_Product;
     Purchase: Models.public_Purchase;
     PurchaseItem: Models.public_PurchaseItem;
+    PurchaseNumberCounter: Models.public_PurchaseNumberCounter;
     ReturnBill: Models.public_ReturnBill;
     ReturnBillItem: Models.public_ReturnBillItem;
     Role: Models.public_Role;
@@ -2772,6 +2779,17 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly sellingPrice: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric-bignumber@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/numeric-bignumber@1', '0.00'>;
+                  };
+                  readonly typeParams: { readonly precision: 14; readonly scale: 2 };
+                  readonly many: false;
+                };
                 readonly totalAmount: {
                   readonly dataType: 'pg/numeric';
                   readonly codecId: 'pg/numeric-bignumber@1';
@@ -2840,6 +2858,30 @@ type ContractBase = Omit<
                   };
                 },
               ];
+            };
+            readonly PurchaseNumberCounter: {
+              columns: {
+                readonly lastNumber: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly year: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['year'] };
+              uniques: readonly [];
+              indexes: readonly [];
+              foreignKeys: readonly [];
             };
             readonly ReturnBill: {
               columns: {
@@ -4262,6 +4304,10 @@ type ContractBase = Omit<
     readonly PurchaseItem: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'PurchaseItem';
+    };
+    readonly PurchaseNumberCounter: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'PurchaseNumberCounter';
     };
     readonly ReturnBill: {
       readonly namespace: 'public' & NamespaceId;
@@ -5942,6 +5988,14 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
+              readonly sellingPrice: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric-bignumber@1';
+                  readonly typeParams: { readonly precision: 14; readonly scale: 2 };
+                };
+              };
               readonly totalAmount: {
                 readonly nullable: false;
                 readonly type: {
@@ -6005,9 +6059,31 @@ type ContractBase = Omit<
                 readonly id: { readonly column: 'id' };
                 readonly productId: { readonly column: 'productId' };
                 readonly purchaseId: { readonly column: 'purchaseId' };
+                readonly sellingPrice: { readonly column: 'sellingPrice' };
                 readonly totalAmount: { readonly column: 'totalAmount' };
                 readonly unitCost: { readonly column: 'unitCost' };
                 readonly unitsPerCase: { readonly column: 'unitsPerCase' };
+              };
+            };
+          };
+          readonly PurchaseNumberCounter: {
+            readonly fields: {
+              readonly lastNumber: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly year: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'PurchaseNumberCounter';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly lastNumber: { readonly column: 'lastNumber' };
+                readonly year: { readonly column: 'year' };
               };
             };
           };

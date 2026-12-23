@@ -1,7 +1,7 @@
+
 "use client";
 
 import { useState } from "react";
-
 import Sidebar from "./sidebar";
 import Topbar from "./topbar";
 
@@ -28,6 +28,7 @@ export default function DashboardShell({
       <Sidebar
         isOpen={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
+        role={user.role}
       />
 
       <div className="flex min-w-0 flex-1 flex-col">

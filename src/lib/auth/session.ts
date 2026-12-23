@@ -4,8 +4,11 @@ import {
   findSessionByTokenHash,
   findUserWithRoleById,
 } from "@/modules/auth/auth.repository";
+import { redirect } from "next/navigation";
+import { hasAccess } from "./access-control";
 
 import { AppError } from "@/lib/errors/app-error";
+import { connection } from "next/server";
 
 export async function getCurrentUser() {
   const token = await getSessionCookie();
@@ -67,6 +70,18 @@ export async function requireRole(
       403,
       "FORBIDDEN",
     );
+  }
+
+  return user;
+}
+
+export async function requireModuleAccess(module: string) {
+  await connection();
+
+  const user = await requireAuth();
+
+  if (!hasAccess(user.role, module)) {
+    redirect("/unauthorized");
   }
 
   return user;

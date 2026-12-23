@@ -16,22 +16,28 @@ import {
   HelpCircle,
   X,
 } from "lucide-react";
+import { hasAccess } from "@/lib/auth/access-control";
 
 interface SidebarProps {
   isOpen: boolean;
   onClose: () => void;
+  role: string;
 }
+
+
 
 const navigation = [
   {
     label: "WORKSPACE",
     items: [
       {
+        key: "dashboard",
         name: "Overview",
         href: "/dashboard",
         icon: LayoutDashboard,
       },
       {
+        key: "products",
         name: "Products",
         href: "/master-files/products",
         icon: Package,
@@ -83,6 +89,7 @@ const navigation = [
 export default function Sidebar({
   isOpen,
   onClose,
+  role,
 }: SidebarProps) {
   const pathname = usePathname();
 
@@ -137,48 +144,54 @@ export default function Sidebar({
 
         {/* Navigation */}
         <nav className="flex-1 overflow-y-auto px-4 py-6">
-          {navigation.map((section) => (
-            <div key={section.label}>
-              <p className="mb-3 px-2 text-[11px] font-semibold tracking-wider text-gray-400">
-                {section.label}
-              </p>
+          {navigation.map((section) => {
+            const visibleItems = section.items.filter((item) =>
+              hasAccess(role, item.key)
+            );
 
-              <div className="space-y-1">
-                {section.items.map((item) => {
-                  const Icon = item.icon;
+            if (visibleItems.length === 0) return null;
 
-                  const active =
-                    pathname === item.href ||
-                    (item.href !== "/dashboard" &&
-                      pathname.startsWith(`${item.href}/`));
+            return (
+              <div key={section.label}>
+                <p className="mb-3 px-2 text-[11px] font-semibold tracking-wider text-gray-400">
+                  {section.label}
+                </p>
 
-                  return (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      onClick={onClose}
-                      className={`
-                        flex items-center gap-3 rounded-lg
-                        px-3 py-3 text-sm font-medium
-                        transition-colors
-                        ${
-                          active
-                            ? "bg-indigo-50 text-indigo-600"
-                            : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
-                        }
-                      `}
-                    >
-                      <Icon size={17} strokeWidth={1.8} />
+                <div className="space-y-1">
+                  {visibleItems.map((item) => {
+                    const Icon = item.icon;
 
-                      {item.name}
-                    </Link>
-                  );
-                })}
+                    const active =
+                      pathname === item.href ||
+                      (item.href !== "/dashboard" &&
+                        pathname.startsWith(`${item.href}/`));
+
+                    return (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        onClick={onClose}
+                        className={`
+                          flex items-center gap-3 rounded-lg
+                          px-3 py-3 text-sm font-medium
+                          transition-colors
+                          ${
+                            active
+                              ? "bg-indigo-50 text-indigo-600"
+                              : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
+                          }
+                        `}
+                      >
+                        <Icon size={17} strokeWidth={1.8} />
+                        {item.name}
+                      </Link>
+                    );
+                  })}
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </nav>
-
         {/* Bottom Support */}
         <div className="p-4">
           <div className="rounded-xl bg-indigo-50 p-4">

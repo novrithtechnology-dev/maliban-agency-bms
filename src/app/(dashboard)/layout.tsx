@@ -1,5 +1,7 @@
+
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 
 import { getCurrentUser } from "@/lib/auth/session";
 import DashboardShell from "@/components/dashboard/dashboard-shell";
@@ -23,6 +25,9 @@ async function AuthenticatedDashboard({
 }: {
   children: React.ReactNode;
 }) {
+  // Wait for an incoming request before executing authentication logic.
+  await connection();
+
   const user = await getCurrentUser();
 
   if (!user) {
