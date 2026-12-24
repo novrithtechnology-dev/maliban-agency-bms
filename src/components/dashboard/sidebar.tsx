@@ -47,11 +47,12 @@ const navigation = [
       //   href: "/master-files/customers",
       //   icon: ShoppingCart,
       // },
-      // {
-      //   name: "Purchases",
-      //   href: "/purchases",
-      //   icon: ShoppingCart,
-      // },
+      {
+        key: "purchases",
+        name: "Purchases",
+        href: "/purchases",
+        icon: ShoppingCart,
+      },
       // {
       //   name: "Inventory",
       //   href: "/inventory",
@@ -105,10 +106,10 @@ export default function Sidebar({
       <aside
         className={`
           fixed inset-y-0 left-0 z-50
-          flex w-[248px] flex-col
+          flex h-screen w-[248px] flex-col
           border-r border-gray-200 bg-white
           transition-transform duration-300
-          lg:static lg:translate-x-0
+          lg:translate-x-0
           ${isOpen ? "translate-x-0" : "-translate-x-full"}
         `}
       >

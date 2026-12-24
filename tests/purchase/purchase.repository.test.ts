@@ -160,7 +160,7 @@ function setupModelMocks() {
 
 
 function resetModels() {
-  vi.clearAllMocks();
+  vi.resetAllMocks();
   setupModelMocks();
 }
 
@@ -393,57 +393,56 @@ describe("Purchase Repository", () => {
     });
 
     it("rejects missing purchase number sequence", async () => {
-      mocks.first
-        .mockResolvedValueOnce(supplier)
-        .mockResolvedValueOnce(null);
+    mocks.first
+        .mockResolvedValueOnce(supplier) // Supplier
+        .mockResolvedValueOnce(product)  // Product
+        .mockResolvedValueOnce(null);    // NumberSequence
 
-      await expect(
+    await expect(
         createPurchase(createInput, userId),
-      ).rejects.toThrow("Purchase number sequence is not configured.");
+    ).rejects.toThrow(
+        "Purchase number sequence is not configured.",
+    );
     });
 
     it("rejects inactive product", async () => {
-      mocks.first
-        .mockResolvedValueOnce(supplier)
+    mocks.first
+        .mockResolvedValueOnce(supplier) // Supplier
         .mockResolvedValueOnce({
-          id: "sequence-id",
-          currentNumber: 1,
-        })
-        .mockResolvedValueOnce({
-          ...product,
-          isActive: false,
-        });
+        ...product,
+        isActive: false,
+        }); // Product
 
-      await expect(
+    await expect(
         createPurchase(createInput, userId),
-      ).rejects.toThrow(`Product not found or inactive: ${productId}`);
+    ).rejects.toThrow(
+        `Product not found or inactive: ${productId}`,
+    );
     });
 
     it("rejects discount exceeding line purchase value", async () => {
-      mocks.first
-        .mockResolvedValueOnce(supplier)
-        .mockResolvedValueOnce({
-          id: "sequence-id",
-          currentNumber: 1,
-        })
-        .mockResolvedValueOnce(product);
+    mocks.first
+        .mockResolvedValueOnce(supplier) // Supplier
+        .mockResolvedValueOnce(product); // Product
 
-      await expect(
+    await expect(
         createPurchase(
-          {
+        {
             ...createInput,
             items: [
-              {
+            {
                 ...createInput.items[0],
                 discount: 7000,
-              },
+            },
             ],
-          },
-          userId,
+        },
+        userId,
         ),
-      ).rejects.toThrow("Discount cannot exceed purchase value");
+    ).rejects.toThrow(
+        "Discount cannot exceed purchase value",
+    );
     });
-  });
+});
 
   describe("updatePurchase", () => {
     it("rejects updating a missing purchase", async () => {

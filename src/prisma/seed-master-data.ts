@@ -55,6 +55,47 @@ async function main() {
     console.log("Case already exists: Box");
   }
 
+    // Supplier - Maliban Biscuit Manufactories
+  const existingSupplier = await db.orm.public.Supplier
+    .where({ supplierCode: "SUP-MAL-001" })
+    .first();
+
+  if (!existingSupplier) {
+    await db.orm.public.Supplier.create({
+      supplierName: "Maliban Biscuit Manufactories (Pvt) Ltd.",
+      supplierCode: "SUP-MAL-001",
+      contactPerson: null,
+      telephone: "+94 11 5555000",
+      email: "cic@malibangroup.lk",
+      address: "P.O. Box 389, Galle Road, Ratmalana, Sri Lanka",
+      description: "Biscuit and confectionery manufacturer and supplier.",
+      isActive: true,
+    });
+
+    console.log("Supplier created: Maliban Biscuit Manufactories");
+  } else {
+    console.log("Supplier already exists: Maliban Biscuit Manufactories");
+  }
+
+    // Purchase Number Sequence
+  const existingPurchaseSequence = await db.orm.public.NumberSequence
+
+    .where({ documentType: "PURCHASE" })
+    .first();
+
+  if (!existingPurchaseSequence) {
+    await db.orm.public.NumberSequence.create({
+      documentType: "PURCHASE",
+      prefix: "PUR",
+      currentNumber: BigInt(0),
+      numberLength: 5,
+    });
+
+    console.log("Purchase number sequence created: PUR-00001");
+  } else {
+    console.log("Purchase number sequence already exists.");
+  }
+
   console.log("Master data seeding completed.");
 }
 

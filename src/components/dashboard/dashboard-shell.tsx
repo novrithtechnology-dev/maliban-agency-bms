@@ -31,7 +31,7 @@ export default function DashboardShell({
         role={user.role}
       />
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-h-screen min-w-0 flex-1 flex-col lg:ml-[248px]">
         <Topbar
           user={user}
           onMenuClick={() => setSidebarOpen(true)}

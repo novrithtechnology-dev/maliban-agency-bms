@@ -125,7 +125,7 @@ export async function createPurchase(
       throw new Error("Supplier not found or inactive.");
     }
 
-    const purchaseNumber = await generatePurchaseNumber(tx);
+    // const purchaseNumber = await generatePurchaseNumber(tx);
 
     const preparedItems = [];
 
@@ -190,6 +190,8 @@ export async function createPurchase(
     if (totalAmount.isLessThan(0)) {
       throw new Error("Purchase total cannot be negative.");
     }
+
+    const purchaseNumber = await generatePurchaseNumber(tx);
 
     const purchase = await tx.orm.public.Purchase.create({
       purchaseNumber,
@@ -280,36 +282,197 @@ export async function getPurchaseById(
 /**
  * List purchases with filtering and pagination.
  */
-export async function getPurchases(query: PurchaseListQuery) {
-  const [
-    purchases,
-    suppliers,
-    purchaseItems,
-    products,
-  ] = await Promise.all([
-    db.orm.public.Purchase.all(),
-    db.orm.public.Supplier.all(),
-    db.orm.public.PurchaseItem.all(),
-    db.orm.public.Product.all(),
-  ]);
+// export async function getPurchases(query: PurchaseListQuery) {
+//   const [
+//     purchases,
+//     suppliers,
+//     purchaseItems,
+//     products,
+//   ] = await Promise.all([
+//     db.orm.public.Purchase.all(),
+//     db.orm.public.Supplier.all(),
+//     db.orm.public.PurchaseItem.all(),
+//     db.orm.public.Product.all(),
+//   ]);
 
-  let filtered = [...purchases];
+//   let filtered = [...purchases];
+
+//   if (query.supplierId) {
+//     filtered = filtered.filter(
+//       (p) => p.supplierId === query.supplierId,
+//     );
+//   }
+
+//   if (query.status && query.status !== "all") {
+//     filtered = filtered.filter(
+//       (p) => p.status === query.status,
+//     );
+//   }
+
+//   if (query.fromDate) {
+//     filtered = filtered.filter(
+//       (p) => new Date(p.purchaseDate) >= query.fromDate!,
+//     );
+//   }
+
+//   if (query.toDate) {
+//     const endDate = getDateEnd(query.toDate);
+
+//     filtered = filtered.filter(
+//       (p) => new Date(p.purchaseDate) <= endDate,
+//     );
+//   }
+
+//   if (query.categoryId) {
+//     const categoryProductIds = new Set(
+//       products
+//         .filter((p) => p.categoryId === query.categoryId)
+//         .map((p) => p.id),
+//     );
+
+//     const matchingPurchaseIds = new Set(
+//       purchaseItems
+//         .filter((item) => categoryProductIds.has(item.productId))
+//         .map((item) => item.purchaseId),
+//     );
+
+//     filtered = filtered.filter(
+//       (p) => matchingPurchaseIds.has(p.id),
+//     );
+//   }
+
+//   if (query.search) {
+//     const search = query.search.toLowerCase();
+
+//     filtered = filtered.filter((purchase) => {
+//       const supplier = suppliers.find(
+//         (s) => s.id === purchase.supplierId,
+//       );
+
+//       return (
+//         purchase.purchaseNumber.toLowerCase().includes(search) ||
+//         (purchase.supplierInvoiceNo ?? "").toLowerCase().includes(search) ||
+//         (supplier?.supplierName ?? "").toLowerCase().includes(search)
+//       );
+//     });
+//   }
+
+//   filtered.sort(
+//     (a, b) =>
+//       new Date(b.purchaseDate).getTime() -
+//       new Date(a.purchaseDate).getTime(),
+//   );
+
+//   const total = filtered.length;
+//   const offset = (query.page - 1) * query.limit;
+
+//   const pagePurchases = filtered.slice(
+//     offset,
+//     offset + query.limit,
+//   );
+
+//   const result: PurchaseListItem[] = pagePurchases.map(
+//     (purchase) => {
+//       const supplier = suppliers.find(
+//         (s) => s.id === purchase.supplierId,
+//       );
+
+//       const items = purchaseItems.filter(
+//         (item) => item.purchaseId === purchase.id,
+//       );
+
+//       const totalCases = items.reduce(
+//         (sum, item) => sum.plus(decimal(item.caseQuantity)),
+//         decimal(0),
+//       );
+
+//       const totalUnits = items.reduce(
+//         (sum, item) => sum.plus(decimal(item.baseQuantity)),
+//         decimal(0),
+//       );
+
+//       return {
+//         id: purchase.id,
+//         purchaseNumber: purchase.purchaseNumber,
+//         supplierName: supplier?.supplierName ?? "Unknown Supplier",
+//         supplierInvoiceNo: purchase.supplierInvoiceNo,
+//         purchaseDate: new Date(purchase.purchaseDate).toISOString(),
+//         itemCount: items.length,
+//         totalCases: numberString(totalCases),
+//         totalUnits: numberString(totalUnits),
+//         subtotal: numberString(purchase.subtotal),
+//         discount: numberString(purchase.discount),
+//         totalAmount: numberString(purchase.totalAmount),
+//         paidAmount: numberString(purchase.paidAmount),
+//         balanceAmount: numberString(purchase.balanceAmount),
+//         status: purchase.status,
+//       };
+//     },
+//   );
+
+//   return {
+//     purchases: result,
+//     pagination: {
+//       page: query.page,
+//       limit: query.limit,
+//       total,
+//       totalPages: Math.ceil(total / query.limit),
+//     },
+//   };
+// }
+
+export async function getPurchases(query: PurchaseListQuery) {
+  const [purchases, suppliers, purchaseItems, products] =
+    await Promise.all([
+      db.orm.public.Purchase.all(),
+      db.orm.public.Supplier.all(),
+      db.orm.public.PurchaseItem.all(),
+      db.orm.public.Product.all(),
+    ]);
+
+  // Build lookup maps once.
+  const supplierMap = new Map(
+    suppliers.map((supplier) => [supplier.id, supplier]),
+  );
+
+  const productMap = new Map(
+    products.map((product) => [product.id, product]),
+  );
+
+  // Group purchase items by purchase ID.
+  const purchaseItemsMap = new Map<
+    string,
+    typeof purchaseItems
+  >();
+
+  for (const item of purchaseItems) {
+    const existing = purchaseItemsMap.get(item.purchaseId);
+
+    if (existing) {
+      existing.push(item);
+    } else {
+      purchaseItemsMap.set(item.purchaseId, [item]);
+    }
+  }
+
+  let filtered = purchases;
 
   if (query.supplierId) {
     filtered = filtered.filter(
-      (p) => p.supplierId === query.supplierId,
+      (purchase) => purchase.supplierId === query.supplierId,
     );
   }
 
   if (query.status && query.status !== "all") {
     filtered = filtered.filter(
-      (p) => p.status === query.status,
+      (purchase) => purchase.status === query.status,
     );
   }
 
   if (query.fromDate) {
     filtered = filtered.filter(
-      (p) => new Date(p.purchaseDate) >= query.fromDate!,
+      (purchase) =>
+        new Date(purchase.purchaseDate) >= query.fromDate!,
     );
   }
 
@@ -317,40 +480,43 @@ export async function getPurchases(query: PurchaseListQuery) {
     const endDate = getDateEnd(query.toDate);
 
     filtered = filtered.filter(
-      (p) => new Date(p.purchaseDate) <= endDate,
+      (purchase) =>
+        new Date(purchase.purchaseDate) <= endDate,
     );
   }
 
   if (query.categoryId) {
     const categoryProductIds = new Set(
       products
-        .filter((p) => p.categoryId === query.categoryId)
-        .map((p) => p.id),
+        .filter(
+          (product) => product.categoryId === query.categoryId,
+        )
+        .map((product) => product.id),
     );
 
-    const matchingPurchaseIds = new Set(
-      purchaseItems
-        .filter((item) => categoryProductIds.has(item.productId))
-        .map((item) => item.purchaseId),
-    );
+    filtered = filtered.filter((purchase) => {
+      const items = purchaseItemsMap.get(purchase.id) ?? [];
 
-    filtered = filtered.filter(
-      (p) => matchingPurchaseIds.has(p.id),
-    );
+      return items.some((item) =>
+        categoryProductIds.has(item.productId),
+      );
+    });
   }
 
   if (query.search) {
     const search = query.search.toLowerCase();
 
     filtered = filtered.filter((purchase) => {
-      const supplier = suppliers.find(
-        (s) => s.id === purchase.supplierId,
-      );
+      const supplier = supplierMap.get(purchase.supplierId);
 
       return (
         purchase.purchaseNumber.toLowerCase().includes(search) ||
-        (purchase.supplierInvoiceNo ?? "").toLowerCase().includes(search) ||
-        (supplier?.supplierName ?? "").toLowerCase().includes(search)
+        (purchase.supplierInvoiceNo ?? "")
+          .toLowerCase()
+          .includes(search) ||
+        (supplier?.supplierName ?? "")
+          .toLowerCase()
+          .includes(search)
       );
     });
   }
@@ -371,21 +537,18 @@ export async function getPurchases(query: PurchaseListQuery) {
 
   const result: PurchaseListItem[] = pagePurchases.map(
     (purchase) => {
-      const supplier = suppliers.find(
-        (s) => s.id === purchase.supplierId,
-      );
-
-      const items = purchaseItems.filter(
-        (item) => item.purchaseId === purchase.id,
-      );
+      const supplier = supplierMap.get(purchase.supplierId);
+      const items = purchaseItemsMap.get(purchase.id) ?? [];
 
       const totalCases = items.reduce(
-        (sum, item) => sum.plus(decimal(item.caseQuantity)),
+        (sum, item) =>
+          sum.plus(decimal(item.caseQuantity)),
         decimal(0),
       );
 
       const totalUnits = items.reduce(
-        (sum, item) => sum.plus(decimal(item.baseQuantity)),
+        (sum, item) =>
+          sum.plus(decimal(item.baseQuantity)),
         decimal(0),
       );
 
@@ -394,7 +557,9 @@ export async function getPurchases(query: PurchaseListQuery) {
         purchaseNumber: purchase.purchaseNumber,
         supplierName: supplier?.supplierName ?? "Unknown Supplier",
         supplierInvoiceNo: purchase.supplierInvoiceNo,
-        purchaseDate: new Date(purchase.purchaseDate).toISOString(),
+        purchaseDate: new Date(
+          purchase.purchaseDate,
+        ).toISOString(),
         itemCount: items.length,
         totalCases: numberString(totalCases),
         totalUnits: numberString(totalUnits),
