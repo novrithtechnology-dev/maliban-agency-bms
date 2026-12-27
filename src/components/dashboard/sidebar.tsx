@@ -53,16 +53,18 @@ const navigation = [
         href: "/purchases",
         icon: ShoppingCart,
       },
-      // {
-      //   name: "Inventory",
-      //   href: "/inventory",
-      //   icon: Warehouse,
-      // },
-      // {
-      //   name: "POS / Sales",
-      //   href: "/sales",
-      //   icon: Monitor,
-      // },
+      {
+        key: "inventory",
+        name: "Inventory",
+        href: "/inventory",
+        icon: Warehouse,
+      },
+      {
+        key: "sales",
+        name: "POS / Sales",
+        href: "/sales",
+        icon: Monitor,
+      },
       // {
       //   name: "External Sales",
       //   href: "/external-sales",
