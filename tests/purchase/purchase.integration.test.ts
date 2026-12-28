@@ -639,7 +639,6 @@ describe("Purchase Integration - Summary", () => {
 
     expect(summary.totalPurchases).toBeGreaterThanOrEqual(1);
     expect(summary.draftPurchases).toBeGreaterThanOrEqual(1);
-    expect(summary.totalSuppliers).toBeGreaterThanOrEqual(1);
   });
 
   it("includes posted purchase value in summary", async () => {

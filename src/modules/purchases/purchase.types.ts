@@ -13,6 +13,13 @@ export interface PurchaseListQuery {
   supplierId?: string;
   categoryId?: string;
   status?: "DRAFT" | "POSTED" | "CANCELLED" | "all";
+  period?:
+    | "today"
+    | "thisWeek"
+    | "thisMonth"
+    | "threeMonths"
+    | "thisYear"
+    | "allTime";
   fromDate?: Date;
   toDate?: Date;
   page: number;
@@ -36,9 +43,18 @@ export interface PurchaseListItem {
   status: string;
 }
 
+// export interface PurchaseSummary {
+//   totalPurchases: number;
+//   totalSuppliers: number;
+//   totalCases: string;
+//   totalUnits: string;
+//   totalPurchaseValue: string;
+//   draftPurchases: number;
+//   postedPurchases: number;
+// }
+
 export interface PurchaseSummary {
   totalPurchases: number;
-  totalSuppliers: number;
   totalCases: string;
   totalUnits: string;
   totalPurchaseValue: string;

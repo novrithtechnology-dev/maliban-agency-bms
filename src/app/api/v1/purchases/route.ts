@@ -35,16 +35,14 @@ export async function GET(request: NextRequest) {
 
     const query = purchaseListQuerySchema.parse(searchParams);
 
-    const [result, summary] = await Promise.all([
+    const [result] = await Promise.all([
       getPurchasesService(query),
-      getPurchaseSummaryService(),
     ]);
 
     return apiSuccess(
       "Purchases retrieved successfully.",
       {
         ...result,
-        summary,
       },
     );
   } catch (error) {

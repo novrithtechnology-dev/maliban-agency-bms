@@ -339,24 +339,38 @@ describe("Purchase Repository", () => {
 
   describe("getPurchaseSummary", () => {
     it("calculates purchase dashboard summary", async () => {
+      // mocks.all
+      //   .mockResolvedValueOnce([
+      //     purchase,
+      //     { ...purchase, id: "posted-purchase", status: "POSTED" },
+      //   ])
+      //   .mockResolvedValueOnce([
+      //     supplier,
+      //     { ...supplier, id: "inactive-supplier", isActive: false },
+      //   ])
+      //   .mockResolvedValueOnce([
+      //     purchaseItem,
+      //     { ...purchaseItem, id: "item-2", caseQuantity: "2", baseQuantity: "120" },
+      //   ]);
+
       mocks.all
         .mockResolvedValueOnce([
           purchase,
           { ...purchase, id: "posted-purchase", status: "POSTED" },
         ])
         .mockResolvedValueOnce([
-          supplier,
-          { ...supplier, id: "inactive-supplier", isActive: false },
-        ])
-        .mockResolvedValueOnce([
           purchaseItem,
-          { ...purchaseItem, id: "item-2", caseQuantity: "2", baseQuantity: "120" },
+          {
+            ...purchaseItem,
+            id: "item-2",
+            caseQuantity: "2",
+            baseQuantity: "120",
+          },
         ]);
 
       const result = await getPurchaseSummary();
 
       expect(result.totalPurchases).toBe(2);
-      expect(result.totalSuppliers).toBe(1);
       expect(result.totalCases).toBe("3");
       expect(result.totalUnits).toBe("180");
       expect(result.totalPurchaseValue).toBe("6000");
@@ -367,13 +381,12 @@ describe("Purchase Repository", () => {
     it("returns zero values when there is no data", async () => {
       mocks.all
         .mockResolvedValueOnce([])
-        .mockResolvedValueOnce([])
+        // .mockResolvedValueOnce([])
         .mockResolvedValueOnce([]);
 
       const result = await getPurchaseSummary();
 
       expect(result.totalPurchases).toBe(0);
-      expect(result.totalSuppliers).toBe(0);
       expect(result.totalCases).toBe("0");
       expect(result.totalUnits).toBe("0");
       expect(result.totalPurchaseValue).toBe("0");
@@ -513,7 +526,19 @@ describe("Purchase Repository", () => {
         id: "transaction-001",
       });
 
-    mocks.updateFirst.mockResolvedValueOnce({
+    // mocks.updateFirst.mockResolvedValueOnce({
+    //   ...purchase,
+    //   status: "POSTED",
+    // });
+
+    mocks.updateFirst
+    // Product selling price update
+    .mockResolvedValueOnce({
+      ...product,
+      sellingPrice: purchaseItem.sellingPrice,
+    })
+    // Purchase status update
+    .mockResolvedValueOnce({
       ...purchase,
       status: "POSTED",
     });
@@ -546,6 +571,12 @@ describe("Purchase Repository", () => {
     mocks.all.mockResolvedValueOnce([purchaseItem]);
 
     mocks.updateFirst
+      // Product selling price update
+      .mockResolvedValueOnce({
+        ...product,
+        sellingPrice: purchaseItem.sellingPrice,
+      })
+      // Inventory update
       .mockResolvedValueOnce({
         id: "inventory-001",
         productId,
@@ -553,6 +584,7 @@ describe("Purchase Repository", () => {
         averageCost: "87.5",
         stockValue: "14000",
       })
+      // Purchase status update
       .mockResolvedValueOnce({
         ...purchase,
         status: "POSTED",
@@ -579,10 +611,15 @@ describe("Purchase Repository", () => {
       id: "created-record",
     });
 
-    mocks.updateFirst.mockResolvedValueOnce({
-      ...purchase,
-      status: "POSTED",
-    });
+    mocks.updateFirst
+      .mockResolvedValueOnce({
+        ...product,
+        sellingPrice: purchaseItem.sellingPrice,
+      })
+      .mockResolvedValueOnce({
+        ...purchase,
+        status: "POSTED",
+      });
 
     await postPurchase(purchaseId, userId);
 
@@ -613,6 +650,11 @@ describe("Purchase Repository", () => {
   mocks.all.mockResolvedValueOnce([purchaseItem]);
 
   mocks.updateFirst
+    // Product selling price update
+    .mockResolvedValueOnce({
+      ...product,
+      sellingPrice: purchaseItem.sellingPrice,
+    })
     // Inventory update succeeds
     .mockResolvedValueOnce({
       id: "inventory-001",
@@ -625,7 +667,34 @@ describe("Purchase Repository", () => {
 
   await expect(postPurchase(purchaseId, userId))
     .rejects.toThrow("Purchase could not be posted.");
-});
+  });
+
+  it("updates product selling price when posting a purchase", async () => {
+    mocks.first
+      .mockResolvedValueOnce(purchase)
+      .mockResolvedValueOnce(null);
+
+    mocks.all.mockResolvedValueOnce([purchaseItem]);
+
+    mocks.create.mockResolvedValue({
+      id: "created-record",
+    });
+
+    mocks.updateFirst.mockResolvedValue({
+      id: productId,
+      sellingPrice: "150",
+      status: "POSTED",
+    });
+
+    await postPurchase(purchaseId, userId);
+
+    const sellingPriceUpdate = mocks.updateFirst.mock.calls.some(
+      ([data]) =>
+        String(data?.sellingPrice) === "150",
+    );
+
+    expect(sellingPriceUpdate).toBe(true);
+  });
 
 });
 });

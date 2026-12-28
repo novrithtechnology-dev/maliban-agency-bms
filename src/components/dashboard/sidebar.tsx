@@ -15,6 +15,8 @@ import {
   Settings,
   HelpCircle,
   X,
+  ClipboardList,
+  Truck,
 } from "lucide-react";
 import { hasAccess } from "@/lib/auth/access-control";
 
@@ -60,16 +62,17 @@ const navigation = [
         icon: Warehouse,
       },
       {
-        key: "sales",
-        name: "POS / Sales",
-        href: "/sales",
-        icon: Monitor,
+        key: "Loading Summaries",
+        name: "Loading Summaries",
+        href: "/loading-summaries",
+        icon: Truck,
       },
-      // {
-      //   name: "External Sales",
-      //   href: "/external-sales",
-      //   icon: TrendingUp,
-      // },
+      {
+        key: "external-sales",
+        name: "External Sales",
+        href: "/external-sales",
+        icon: TrendingUp,
+      },
       // {
       //   name: "Cheques",
       //   href: "/cheques",

@@ -1,0 +1,897 @@
+[
+  {
+    "id": "table.LoadingSummary",
+    "label": "Create table \"LoadingSummary\"",
+    "summary": "Creates table \"LoadingSummary\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "LoadingSummary"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"LoadingSummary\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"LoadingSummary\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"LoadingSummary\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"LoadingSummary\"",
+        "sql": "CREATE TABLE \"public\".\"LoadingSummary\" (\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"createdById\" uuid NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"invoiceDate\" timestamptz(3) NOT NULL,\n  \"invoiceNumbers\" text,\n  \"netSalesAmount\" numeric(14,2) DEFAULT '0'::numeric(14,2) NOT NULL,\n  \"postedAt\" timestamptz(3),\n  \"postedById\" uuid,\n  \"remarks\" text,\n  \"salesRepId\" uuid NOT NULL,\n  \"status\" text DEFAULT 'DRAFT' NOT NULL,\n  \"summaryNumber\" text NOT NULL,\n  \"totalReturnAmount\" numeric(14,2) DEFAULT '0'::numeric(14,2) NOT NULL,\n  \"totalSalesAmount\" numeric(14,2) DEFAULT '0'::numeric(14,2) NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"LoadingSummary\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"LoadingSummary\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"LoadingSummary\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.LoadingSummaryItem",
+    "label": "Create table \"LoadingSummaryItem\"",
+    "summary": "Creates table \"LoadingSummaryItem\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "LoadingSummaryItem"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"LoadingSummaryItem\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"LoadingSummaryItem\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"LoadingSummaryItem\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"LoadingSummaryItem\"",
+        "sql": "CREATE TABLE \"public\".\"LoadingSummaryItem\" (\n  \"caseQuantity\" numeric(12,3) DEFAULT '0'::numeric(12,3) NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"freeQuantity\" numeric(12,3) DEFAULT '0'::numeric(12,3) NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"invoiceQuantity\" numeric(12,3) DEFAULT '0'::numeric(12,3) NOT NULL,\n  \"lineAmount\" numeric(14,2) DEFAULT '0'::numeric(14,2) NOT NULL,\n  \"loadingSummaryId\" uuid NOT NULL,\n  \"netSalesQuantity\" numeric(12,3) DEFAULT '0'::numeric(12,3) NOT NULL,\n  \"netStockDeduction\" numeric(12,3) DEFAULT '0'::numeric(12,3) NOT NULL,\n  \"productId\" uuid NOT NULL,\n  \"returnFreeQuantity\" numeric(12,3) DEFAULT '0'::numeric(12,3) NOT NULL,\n  \"returnQuantity\" numeric(12,3) DEFAULT '0'::numeric(12,3) NOT NULL,\n  \"totalQuantity\" numeric(12,3) DEFAULT '0'::numeric(12,3) NOT NULL,\n  \"unitQuantity\" numeric(12,3) DEFAULT '0'::numeric(12,3) NOT NULL,\n  \"unitRate\" numeric(14,4) NOT NULL,\n  \"unitsPerCase\" numeric(12,3) DEFAULT '0'::numeric(12,3) NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"LoadingSummaryItem\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"LoadingSummaryItem\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"LoadingSummaryItem\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.SalesRep",
+    "label": "Create table \"SalesRep\"",
+    "summary": "Creates table \"SalesRep\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "SalesRep"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"SalesRep\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SalesRep\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"SalesRep\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"SalesRep\"",
+        "sql": "CREATE TABLE \"public\".\"SalesRep\" (\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"isActive\" bool DEFAULT true NOT NULL,\n  \"repName\" text NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"SalesRep\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"SalesRep\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"SalesRep\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.LoadingSummary.LoadingSummary_summaryNumber_key",
+    "label": "Add unique constraint on \"LoadingSummary\" (summaryNumber)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "LoadingSummary_summaryNumber_key",
+        "table": "LoadingSummary"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"LoadingSummary_summaryNumber_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "LoadingSummary_summaryNumber_key",
+          "public",
+          "\"public\".\"LoadingSummary\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"LoadingSummary_summaryNumber_key\" on \"LoadingSummary\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"LoadingSummary_summaryNumber_key\"",
+        "sql": "ALTER TABLE \"public\".\"LoadingSummary\" ADD CONSTRAINT \"LoadingSummary_summaryNumber_key\" UNIQUE (\"summaryNumber\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"LoadingSummary_summaryNumber_key\" exists on (summaryNumber)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "LoadingSummary_summaryNumber_key",
+          "public",
+          "\"public\".\"LoadingSummary\"",
+          "u",
+          "[\"summaryNumber\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.SalesRep.SalesRep_repName_key",
+    "label": "Add unique constraint on \"SalesRep\" (repName)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "SalesRep_repName_key",
+        "table": "SalesRep"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"SalesRep_repName_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "SalesRep_repName_key",
+          "public",
+          "\"public\".\"SalesRep\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"SalesRep_repName_key\" on \"SalesRep\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"SalesRep_repName_key\"",
+        "sql": "ALTER TABLE \"public\".\"SalesRep\" ADD CONSTRAINT \"SalesRep_repName_key\" UNIQUE (\"repName\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"SalesRep_repName_key\" exists on (repName)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "SalesRep_repName_key",
+          "public",
+          "\"public\".\"SalesRep\"",
+          "u",
+          "[\"repName\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.LoadingSummary.LoadingSummary_createdById_idx_8bf640ed",
+    "label": "Create index \"LoadingSummary_createdById_idx_8bf640ed\" on \"LoadingSummary\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "LoadingSummary_createdById_idx_8bf640ed",
+        "table": "LoadingSummary"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"LoadingSummary_createdById_idx_8bf640ed\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"LoadingSummary_createdById_idx_8bf640ed\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"LoadingSummary_createdById_idx_8bf640ed\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"LoadingSummary_createdById_idx_8bf640ed\"",
+        "sql": "CREATE INDEX \"LoadingSummary_createdById_idx_8bf640ed\" ON \"public\".\"LoadingSummary\" (\"createdById\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"LoadingSummary_createdById_idx_8bf640ed\" exists on \"LoadingSummary\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"LoadingSummary_createdById_idx_8bf640ed\"",
+          "i",
+          "I",
+          "\"public\".\"LoadingSummary\"",
+          "btree",
+          "[\"createdById\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.LoadingSummary.LoadingSummary_invoiceDate_idx_c797c2a1",
+    "label": "Create index \"LoadingSummary_invoiceDate_idx_c797c2a1\" on \"LoadingSummary\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "LoadingSummary_invoiceDate_idx_c797c2a1",
+        "table": "LoadingSummary"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"LoadingSummary_invoiceDate_idx_c797c2a1\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"LoadingSummary_invoiceDate_idx_c797c2a1\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"LoadingSummary_invoiceDate_idx_c797c2a1\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"LoadingSummary_invoiceDate_idx_c797c2a1\"",
+        "sql": "CREATE INDEX \"LoadingSummary_invoiceDate_idx_c797c2a1\" ON \"public\".\"LoadingSummary\" (\"invoiceDate\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"LoadingSummary_invoiceDate_idx_c797c2a1\" exists on \"LoadingSummary\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"LoadingSummary_invoiceDate_idx_c797c2a1\"",
+          "i",
+          "I",
+          "\"public\".\"LoadingSummary\"",
+          "btree",
+          "[\"invoiceDate\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.LoadingSummary.LoadingSummary_postedById_idx_fa804b55",
+    "label": "Create index \"LoadingSummary_postedById_idx_fa804b55\" on \"LoadingSummary\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "LoadingSummary_postedById_idx_fa804b55",
+        "table": "LoadingSummary"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"LoadingSummary_postedById_idx_fa804b55\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"LoadingSummary_postedById_idx_fa804b55\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"LoadingSummary_postedById_idx_fa804b55\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"LoadingSummary_postedById_idx_fa804b55\"",
+        "sql": "CREATE INDEX \"LoadingSummary_postedById_idx_fa804b55\" ON \"public\".\"LoadingSummary\" (\"postedById\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"LoadingSummary_postedById_idx_fa804b55\" exists on \"LoadingSummary\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"LoadingSummary_postedById_idx_fa804b55\"",
+          "i",
+          "I",
+          "\"public\".\"LoadingSummary\"",
+          "btree",
+          "[\"postedById\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.LoadingSummary.LoadingSummary_salesRepId_idx_8282d603",
+    "label": "Create index \"LoadingSummary_salesRepId_idx_8282d603\" on \"LoadingSummary\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "LoadingSummary_salesRepId_idx_8282d603",
+        "table": "LoadingSummary"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"LoadingSummary_salesRepId_idx_8282d603\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"LoadingSummary_salesRepId_idx_8282d603\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"LoadingSummary_salesRepId_idx_8282d603\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"LoadingSummary_salesRepId_idx_8282d603\"",
+        "sql": "CREATE INDEX \"LoadingSummary_salesRepId_idx_8282d603\" ON \"public\".\"LoadingSummary\" (\"salesRepId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"LoadingSummary_salesRepId_idx_8282d603\" exists on \"LoadingSummary\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"LoadingSummary_salesRepId_idx_8282d603\"",
+          "i",
+          "I",
+          "\"public\".\"LoadingSummary\"",
+          "btree",
+          "[\"salesRepId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.LoadingSummary.LoadingSummary_salesRepId_invoiceDate_idx_80d977be",
+    "label": "Create index \"LoadingSummary_salesRepId_invoiceDate_idx_80d977be\" on \"LoadingSummary\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "LoadingSummary_salesRepId_invoiceDate_idx_80d977be",
+        "table": "LoadingSummary"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"LoadingSummary_salesRepId_invoiceDate_idx_80d977be\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"LoadingSummary_salesRepId_invoiceDate_idx_80d977be\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"LoadingSummary_salesRepId_invoiceDate_idx_80d977be\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"LoadingSummary_salesRepId_invoiceDate_idx_80d977be\"",
+        "sql": "CREATE INDEX \"LoadingSummary_salesRepId_invoiceDate_idx_80d977be\" ON \"public\".\"LoadingSummary\" (\"salesRepId\", \"invoiceDate\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"LoadingSummary_salesRepId_invoiceDate_idx_80d977be\" exists on \"LoadingSummary\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"LoadingSummary_salesRepId_invoiceDate_idx_80d977be\"",
+          "i",
+          "I",
+          "\"public\".\"LoadingSummary\"",
+          "btree",
+          "[\"salesRepId\",\"invoiceDate\"]",
+          "[0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.LoadingSummary.LoadingSummary_status_idx_e98638ab",
+    "label": "Create index \"LoadingSummary_status_idx_e98638ab\" on \"LoadingSummary\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "LoadingSummary_status_idx_e98638ab",
+        "table": "LoadingSummary"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"LoadingSummary_status_idx_e98638ab\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"LoadingSummary_status_idx_e98638ab\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"LoadingSummary_status_idx_e98638ab\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"LoadingSummary_status_idx_e98638ab\"",
+        "sql": "CREATE INDEX \"LoadingSummary_status_idx_e98638ab\" ON \"public\".\"LoadingSummary\" (\"status\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"LoadingSummary_status_idx_e98638ab\" exists on \"LoadingSummary\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"LoadingSummary_status_idx_e98638ab\"",
+          "i",
+          "I",
+          "\"public\".\"LoadingSummary\"",
+          "btree",
+          "[\"status\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.LoadingSummaryItem.LoadingSummaryItem_loadingSummaryId_idx_3a8db0f4",
+    "label": "Create index \"LoadingSummaryItem_loadingSummaryId_idx_3a8db0f4\" on \"LoadingSummaryItem\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "LoadingSummaryItem_loadingSummaryId_idx_3a8db0f4",
+        "table": "LoadingSummaryItem"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"LoadingSummaryItem_loadingSummaryId_idx_3a8db0f4\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"LoadingSummaryItem_loadingSummaryId_idx_3a8db0f4\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"LoadingSummaryItem_loadingSummaryId_idx_3a8db0f4\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"LoadingSummaryItem_loadingSummaryId_idx_3a8db0f4\"",
+        "sql": "CREATE INDEX \"LoadingSummaryItem_loadingSummaryId_idx_3a8db0f4\" ON \"public\".\"LoadingSummaryItem\" (\"loadingSummaryId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"LoadingSummaryItem_loadingSummaryId_idx_3a8db0f4\" exists on \"LoadingSummaryItem\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"LoadingSummaryItem_loadingSummaryId_idx_3a8db0f4\"",
+          "i",
+          "I",
+          "\"public\".\"LoadingSummaryItem\"",
+          "btree",
+          "[\"loadingSummaryId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.LoadingSummaryItem.LoadingSummaryItem_productId_idx_5858600a",
+    "label": "Create index \"LoadingSummaryItem_productId_idx_5858600a\" on \"LoadingSummaryItem\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "LoadingSummaryItem_productId_idx_5858600a",
+        "table": "LoadingSummaryItem"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"LoadingSummaryItem_productId_idx_5858600a\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"LoadingSummaryItem_productId_idx_5858600a\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"LoadingSummaryItem_productId_idx_5858600a\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"LoadingSummaryItem_productId_idx_5858600a\"",
+        "sql": "CREATE INDEX \"LoadingSummaryItem_productId_idx_5858600a\" ON \"public\".\"LoadingSummaryItem\" (\"productId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"LoadingSummaryItem_productId_idx_5858600a\" exists on \"LoadingSummaryItem\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"LoadingSummaryItem_productId_idx_5858600a\"",
+          "i",
+          "I",
+          "\"public\".\"LoadingSummaryItem\"",
+          "btree",
+          "[\"productId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.LoadingSummary.LoadingSummary_createdById_fkey",
+    "label": "Add foreign key \"LoadingSummary_createdById_fkey\" on \"LoadingSummary\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "LoadingSummary_createdById_fkey",
+        "table": "LoadingSummary"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"LoadingSummary_createdById_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "LoadingSummary_createdById_fkey",
+          "public",
+          "\"public\".\"LoadingSummary\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"LoadingSummary_createdById_fkey\" on \"LoadingSummary\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"LoadingSummary_createdById_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"LoadingSummary\"\nADD CONSTRAINT \"LoadingSummary_createdById_fkey\"\nFOREIGN KEY (\"createdById\")\nREFERENCES \"public\".\"User\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"LoadingSummary_createdById_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "LoadingSummary_createdById_fkey",
+          "public",
+          "\"public\".\"LoadingSummary\"",
+          "f",
+          "[\"createdById\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.LoadingSummary.LoadingSummary_postedById_fkey",
+    "label": "Add foreign key \"LoadingSummary_postedById_fkey\" on \"LoadingSummary\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "LoadingSummary_postedById_fkey",
+        "table": "LoadingSummary"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"LoadingSummary_postedById_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "LoadingSummary_postedById_fkey",
+          "public",
+          "\"public\".\"LoadingSummary\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"LoadingSummary_postedById_fkey\" on \"LoadingSummary\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"LoadingSummary_postedById_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"LoadingSummary\"\nADD CONSTRAINT \"LoadingSummary_postedById_fkey\"\nFOREIGN KEY (\"postedById\")\nREFERENCES \"public\".\"User\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"LoadingSummary_postedById_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "LoadingSummary_postedById_fkey",
+          "public",
+          "\"public\".\"LoadingSummary\"",
+          "f",
+          "[\"postedById\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.LoadingSummary.LoadingSummary_salesRepId_fkey",
+    "label": "Add foreign key \"LoadingSummary_salesRepId_fkey\" on \"LoadingSummary\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "LoadingSummary_salesRepId_fkey",
+        "table": "LoadingSummary"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"LoadingSummary_salesRepId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "LoadingSummary_salesRepId_fkey",
+          "public",
+          "\"public\".\"LoadingSummary\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"LoadingSummary_salesRepId_fkey\" on \"LoadingSummary\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"LoadingSummary_salesRepId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"LoadingSummary\"\nADD CONSTRAINT \"LoadingSummary_salesRepId_fkey\"\nFOREIGN KEY (\"salesRepId\")\nREFERENCES \"public\".\"SalesRep\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"LoadingSummary_salesRepId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "LoadingSummary_salesRepId_fkey",
+          "public",
+          "\"public\".\"LoadingSummary\"",
+          "f",
+          "[\"salesRepId\"]",
+          "\"public\".\"SalesRep\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.LoadingSummaryItem.LoadingSummaryItem_loadingSummaryId_fkey",
+    "label": "Add foreign key \"LoadingSummaryItem_loadingSummaryId_fkey\" on \"LoadingSummaryItem\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "LoadingSummaryItem_loadingSummaryId_fkey",
+        "table": "LoadingSummaryItem"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"LoadingSummaryItem_loadingSummaryId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "LoadingSummaryItem_loadingSummaryId_fkey",
+          "public",
+          "\"public\".\"LoadingSummaryItem\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"LoadingSummaryItem_loadingSummaryId_fkey\" on \"LoadingSummaryItem\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"LoadingSummaryItem_loadingSummaryId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"LoadingSummaryItem\"\nADD CONSTRAINT \"LoadingSummaryItem_loadingSummaryId_fkey\"\nFOREIGN KEY (\"loadingSummaryId\")\nREFERENCES \"public\".\"LoadingSummary\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"LoadingSummaryItem_loadingSummaryId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "LoadingSummaryItem_loadingSummaryId_fkey",
+          "public",
+          "\"public\".\"LoadingSummaryItem\"",
+          "f",
+          "[\"loadingSummaryId\"]",
+          "\"public\".\"LoadingSummary\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.LoadingSummaryItem.LoadingSummaryItem_productId_fkey",
+    "label": "Add foreign key \"LoadingSummaryItem_productId_fkey\" on \"LoadingSummaryItem\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "LoadingSummaryItem_productId_fkey",
+        "table": "LoadingSummaryItem"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"LoadingSummaryItem_productId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "LoadingSummaryItem_productId_fkey",
+          "public",
+          "\"public\".\"LoadingSummaryItem\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"LoadingSummaryItem_productId_fkey\" on \"LoadingSummaryItem\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"LoadingSummaryItem_productId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"LoadingSummaryItem\"\nADD CONSTRAINT \"LoadingSummaryItem_productId_fkey\"\nFOREIGN KEY (\"productId\")\nREFERENCES \"public\".\"Product\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"LoadingSummaryItem_productId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "LoadingSummaryItem_productId_fkey",
+          "public",
+          "\"public\".\"LoadingSummaryItem\"",
+          "f",
+          "[\"productId\"]",
+          "\"public\".\"Product\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  }
+]

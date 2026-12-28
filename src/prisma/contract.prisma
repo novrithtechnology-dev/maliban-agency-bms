@@ -42,6 +42,9 @@ model User {
   createdPurchases  Purchase[] @relation("PurchaseCreatedBy")
   createdSales      Sale[]     @relation("SaleCreatedBy")
 
+  createdLoadingSummaries LoadingSummary[] @relation("LoadingSummaryCreatedBy")
+  postedLoadingSummaries  LoadingSummary[] @relation("LoadingSummaryPostedBy")
+
   createdCustomers Customer[] @relation("CustomerCreatedBy")
 
   createdExternalSales ExternalSale[] @relation("ExternalSaleCreatedBy")
@@ -188,6 +191,7 @@ model Product {
   inventory         Inventory?
   purchaseItems     PurchaseItem[]
   stockTransactions StockTransaction[]
+  loadingSummaryItems LoadingSummaryItem[]
   saleItems         SaleItem[]
 
   @@index([productName])
@@ -352,8 +356,99 @@ model Customer {
 }
 
 // ==========================================
-// 6. POS SALES
+// 6. Lording Summary
 // ==========================================
+
+model SalesRep {
+  id        Uuid @id @onCreate(uuid())
+  repName   String @unique
+  isActive  Boolean @default(true)
+
+  createdAt DateTime @default(now()) @onCreate(now())
+  updatedAt temporal.UpdatedAt
+
+  loadingSummaries LoadingSummary[]
+}
+
+model LoadingSummary {
+  id            Uuid @id @onCreate(uuid())
+  summaryNumber String @unique
+
+  salesRepId Uuid
+  salesRep   SalesRep @relation(fields: [salesRepId], references: [id])
+
+  invoiceNumbers String?
+  invoiceDate    DateTime
+
+  totalSalesAmount NumericBigNumber(14, 2) @default(0)
+  totalReturnAmount NumericBigNumber(14, 2) @default(0)
+  netSalesAmount NumericBigNumber(14, 2) @default(0)
+
+  status String @default("DRAFT")
+  remarks String?
+
+  createdAt   DateTime @default(now()) @onCreate(now())
+  createdById Uuid
+  createdBy   User @relation("LoadingSummaryCreatedBy", fields: [createdById], references: [id])
+
+  updatedAt temporal.UpdatedAt
+
+  postedAt   DateTime?
+  postedById Uuid?
+  postedBy   User? @relation("LoadingSummaryPostedBy", fields: [postedById], references: [id])
+
+  items LoadingSummaryItem[]
+
+  @@index([salesRepId, invoiceDate])
+  @@index([status])
+  @@index([invoiceDate])
+}
+
+model LoadingSummaryItem {
+  id               Uuid @id @onCreate(uuid())
+  loadingSummaryId Uuid
+  loadingSummary   LoadingSummary @relation(fields: [loadingSummaryId], references: [id], onDelete: Cascade)
+
+  productId Uuid
+  product   Product @relation(fields: [productId], references: [id])
+
+  // Selling price per Base Unit
+  unitRate NumericBigNumber(14, 4)
+
+  // Invoice Quantity
+  caseQuantity NumericBigNumber(12, 3) @default(0)
+  unitQuantity NumericBigNumber(12, 3) @default(0)
+
+  // Product packaging snapshot
+  unitsPerCase NumericBigNumber(12, 3) @default(0)
+
+  // Free goods
+  freeQuantity NumericBigNumber(12, 3) @default(0)
+
+  // Calculated quantities
+  invoiceQuantity NumericBigNumber(12, 3) @default(0)
+  totalQuantity   NumericBigNumber(12, 3) @default(0)
+
+  // Returned quantities
+  returnQuantity     NumericBigNumber(12, 3) @default(0)
+  returnFreeQuantity NumericBigNumber(12, 3) @default(0)
+
+  // Final quantities
+  netStockDeduction NumericBigNumber(12, 3) @default(0)
+  netSalesQuantity  NumericBigNumber(12, 3) @default(0)
+
+  lineAmount NumericBigNumber(14, 2) @default(0)
+
+  createdAt DateTime @default(now()) @onCreate(now())
+
+  @@index([loadingSummaryId])
+  @@index([productId])
+}
+
+// ==========================================
+// 7. POS SALES
+// ==========================================
+
 
 model Sale {
   id            Uuid @id @onCreate(uuid())
@@ -436,7 +531,7 @@ model SalePayment {
 }
 
 // ==========================================
-// 7. EXTERNAL SALES
+// 8. EXTERNAL SALES
 // ==========================================
 
 model ExternalSale {
@@ -482,7 +577,7 @@ model ExternalSaleItem {
 }
 
 // ==========================================
-// 8. CHEQUE MANAGEMENT
+// 9. CHEQUE MANAGEMENT
 // ==========================================
 
 model Cheque {
@@ -529,7 +624,7 @@ model ChequeTransaction {
 }
 
 // ==========================================
-// 9. CREDIT BILL MANAGEMENT
+// 10. CREDIT BILL MANAGEMENT
 // ==========================================
 
 model CreditBill {
@@ -580,7 +675,7 @@ model CreditPayment {
 }
 
 // ==========================================
-// 10. RETURN BILL MANAGEMENT
+// 11. RETURN BILL MANAGEMENT
 // ==========================================
 
 model ReturnBill {
@@ -626,7 +721,7 @@ model ReturnBillItem {
 }
 
 // ==========================================
-// 11. SYSTEM MANAGEMENT
+// 12. SYSTEM MANAGEMENT
 // ==========================================
 
 model SystemSetting {

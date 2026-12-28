@@ -77,6 +77,28 @@ async function main() {
     console.log("Supplier already exists: Maliban Biscuit Manufactories");
   }
 
+    // Sales Rep
+  const salesReps = [
+    "Buddika Nilanga",
+  ];
+
+  for (const repName of salesReps) {
+    const existingSalesRep = await db.orm.public.SalesRep
+      .where({ repName })
+      .first();
+
+    if (!existingSalesRep) {
+      await db.orm.public.SalesRep.create({
+        repName,
+        isActive: true,
+      });
+
+      console.log(`Sales Rep created: ${repName}`);
+    } else {
+      console.log(`Sales Rep already exists: ${repName}`);
+    }
+  }
+
     // Purchase Number Sequence
   const existingPurchaseSequence = await db.orm.public.NumberSequence
 
@@ -97,6 +119,24 @@ async function main() {
   }
 
   console.log("Master data seeding completed.");
+
+    // Loading Summary Number Sequence
+  const existingLoadingSummarySequence = await db.orm.public.NumberSequence
+    .where({ documentType: "LOADING_SUMMARY" })
+    .first();
+
+  if (!existingLoadingSummarySequence) {
+    await db.orm.public.NumberSequence.create({
+      documentType: "LOADING_SUMMARY",
+      prefix: "LDS",
+      currentNumber: BigInt(0),
+      numberLength: 5,
+    });
+
+    console.log("Loading Summary number sequence created: LDS-00001");
+  } else {
+    console.log("Loading Summary number sequence already exists.");
+  }
 }
 
 main()

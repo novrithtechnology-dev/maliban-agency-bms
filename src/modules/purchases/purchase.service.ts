@@ -61,8 +61,14 @@ export async function getPurchaseOptionsService() {
   return getPurchaseOptions();
 }
 
-export async function getPurchaseSummaryService() {
-  return getPurchaseSummary();
+// export async function getPurchaseSummaryService() {
+//   return getPurchaseSummary();
+// }
+
+export async function getPurchaseSummaryService(
+  period: PurchaseListQuery["period"] = "thisMonth",
+) {
+  return getPurchaseSummary(period);
 }
 
 export async function postPurchaseService(

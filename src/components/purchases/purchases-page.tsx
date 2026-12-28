@@ -17,6 +17,7 @@ import {
   X,
   CalendarDays,
   RefreshCw,
+  Banknote,
 } from "lucide-react";
 import PurchaseDetailsModal from "./purchase-details-modal";
 import { printDocument } from "@/lib/print/print-template";
@@ -41,7 +42,6 @@ interface Purchase {
 
 interface Summary {
   totalPurchases: number;
-  totalSuppliers: number;
   totalCases: string;
   totalUnits: string;
   totalPurchaseValue: string;
@@ -58,7 +58,6 @@ interface Pagination {
 
 const initialSummary: Summary = {
   totalPurchases: 0,
-  totalSuppliers: 0,
   totalCases: "0",
   totalUnits: "0",
   totalPurchaseValue: "0",
@@ -95,6 +94,7 @@ export default function PurchasesPage() {
 
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("all");
+  const [period, setPeriod] = useState("thisMonth");
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
 
@@ -153,7 +153,7 @@ export default function PurchasesPage() {
         [];
 
       setPurchases(purchaseData);
-      setSummary(data.summary ?? initialSummary);
+      // setSummary(data.summary ?? initialSummary);
       setPagination(data.pagination ?? initialPagination);
     } catch (err) {
       setError(
@@ -165,6 +165,38 @@ export default function PurchasesPage() {
       setLoading(false);
     }
   }, [page, search, status, fromDate, toDate]);
+
+  const fetchPurchaseSummary = useCallback(async () => {
+  try {
+    const params = new URLSearchParams({
+      period,
+    });
+
+    const response = await fetch(
+      `/api/v1/purchases/summary?${params.toString()}`,
+      {
+        method: "GET",
+        cache: "no-store",
+      },
+    );
+
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      throw new Error(
+        result.message || "Failed to load purchase summary.",
+      );
+    }
+
+    setSummary(result.data ?? initialSummary);
+  } catch (err) {
+    console.error("Purchase summary loading failed:", err);
+  }
+  }, [period]);
+
+  useEffect(() => {
+  fetchPurchaseSummary();
+}, [fetchPurchaseSummary]);
 
   useEffect(() => {
     const timer = setTimeout(fetchPurchases, 300);
@@ -248,38 +280,56 @@ export default function PurchasesPage() {
         </div>
       </div>
 
-      {/* SUMMARY */}
+      {/* DASHBOARD PERIOD FILTER */}
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <SummaryCard
-          title="Purchase records"
-          value={summary.totalPurchases}
-          description="All recorded purchases"
-          icon={Package}
-        />
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
 
-        <SummaryCard
-          title="Suppliers"
-          value={summary.totalSuppliers}
-          description="Active suppliers"
-          icon={Users}
-        />
 
-        <SummaryCard
-          title="Boxes purchased"
-          value={summary.totalCases}
-          description="Across all purchase lines"
-          icon={Boxes}
-        />
-
-        <SummaryCard
-          title="Units purchased"
-          value={summary.totalUnits}
-          description="Base units across purchases"
-          icon={Layers3}
-          highlight
-        />
+        <select
+          value={period}
+          onChange={(e) => setPeriod(e.target.value)}
+          className="h-10 min-w-[170px] rounded-lg border border-gray-200 bg-white px-3 text-sm text-gray-700 outline-none focus:border-indigo-400"
+        >
+          <option value="today">Today</option>
+          <option value="thisWeek">This Week</option>
+          <option value="thisMonth">This Month</option>
+          <option value="threeMonths">Last 3 Months</option>
+          <option value="thisYear">This Year</option>
+          <option value="allTime">All Time</option>
+        </select>
       </div>
+
+      {/* SUMMARY */}
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <SummaryCard
+        title="Purchase Records"
+        value={summary.totalPurchases}
+        description="Purchases in selected period"
+        icon={Package}
+      />
+
+      <SummaryCard
+        title="Boxes Purchased"
+        value={summary.totalCases}
+        description="Total cases purchased"
+        icon={Boxes}
+      />
+
+      <SummaryCard
+        title="Units Purchased"
+        value={summary.totalUnits}
+        description="Total base units purchased"
+        icon={Layers3}
+      />
+
+      <SummaryCard
+        title="Total Purchasing Cost"
+        value={money(summary.totalPurchaseValue)}
+        description="Posted purchases only"
+        icon={Banknote}
+        highlight
+      />
+    </div>
 
       {/* FILTERS */}
 
@@ -601,7 +651,7 @@ function SummaryCard({
               highlight ? "text-indigo-600" : "text-gray-900"
             }`}
           >
-            {Number(value).toLocaleString("en-LK")}
+            {typeof value === "number" ? value.toLocaleString("en-LK") : value}
           </h3>
         </div>
 

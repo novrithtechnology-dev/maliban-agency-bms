@@ -62,6 +62,53 @@ function getDateEnd(date: Date): Date {
   return result;
 }
 
+type PurchasePeriod =
+  | "today"
+  | "thisWeek"
+  | "thisMonth"
+  | "threeMonths"
+  | "thisYear"
+  | "allTime";
+
+function getPurchasePeriodRange(
+  period: PurchasePeriod = "thisMonth",
+): { fromDate?: Date; toDate?: Date } {
+  const now = new Date();
+  const toDate = getDateEnd(now);
+  const fromDate = new Date(now);
+
+  fromDate.setHours(0, 0, 0, 0);
+
+  switch (period) {
+    case "today":
+      break;
+
+    case "thisWeek": {
+      const day = fromDate.getDay();
+      const daysSinceMonday = (day + 6) % 7;
+      fromDate.setDate(fromDate.getDate() - daysSinceMonday);
+      break;
+    }
+
+    case "thisMonth":
+      fromDate.setDate(1);
+      break;
+
+    case "threeMonths":
+      fromDate.setMonth(fromDate.getMonth() - 3);
+      break;
+
+    case "thisYear":
+      fromDate.setMonth(0, 1);
+      break;
+
+    case "allTime":
+      return {};
+  }
+
+  return { fromDate, toDate };
+}
+
 /**
  * Generate the next purchase number.
  *
@@ -457,6 +504,32 @@ export async function getPurchases(query: PurchaseListQuery) {
 
   let filtered = purchases;
 
+  const periodRange = getPurchasePeriodRange(
+  query.period ?? "thisMonth",
+);
+
+  const effectiveFromDate = query.fromDate
+    ? periodRange.fromDate
+      ? new Date(
+          Math.max(
+            query.fromDate.getTime(),
+            periodRange.fromDate.getTime(),
+          ),
+        )
+      : query.fromDate
+    : periodRange.fromDate;
+
+  const effectiveToDate = query.toDate
+    ? periodRange.toDate
+      ? new Date(
+          Math.min(
+            getDateEnd(query.toDate).getTime(),
+            periodRange.toDate.getTime(),
+          ),
+        )
+      : getDateEnd(query.toDate)
+    : periodRange.toDate;
+
   if (query.supplierId) {
     filtered = filtered.filter(
       (purchase) => purchase.supplierId === query.supplierId,
@@ -469,19 +542,33 @@ export async function getPurchases(query: PurchaseListQuery) {
     );
   }
 
-  if (query.fromDate) {
+  // if (query.fromDate) {
+  //   filtered = filtered.filter(
+  //     (purchase) =>
+  //       new Date(purchase.purchaseDate) >= query.fromDate!,
+  //   );
+  // }
+
+  // if (query.toDate) {
+  //   const endDate = getDateEnd(query.toDate);
+
+  //   filtered = filtered.filter(
+  //     (purchase) =>
+  //       new Date(purchase.purchaseDate) <= endDate,
+  //   );
+  // }
+
+  if (effectiveFromDate) {
     filtered = filtered.filter(
       (purchase) =>
-        new Date(purchase.purchaseDate) >= query.fromDate!,
+        new Date(purchase.purchaseDate) >= effectiveFromDate,
     );
   }
 
-  if (query.toDate) {
-    const endDate = getDateEnd(query.toDate);
-
+  if (effectiveToDate) {
     filtered = filtered.filter(
       (purchase) =>
-        new Date(purchase.purchaseDate) <= endDate,
+        new Date(purchase.purchaseDate) <= effectiveToDate,
     );
   }
 
@@ -787,29 +874,102 @@ export async function getPurchaseOptions(): Promise<PurchaseOptions> {
 /**
  * Purchase dashboard summary.
  */
-export async function getPurchaseSummary(): Promise<PurchaseSummary> {
-  const [
-    purchases,
-    suppliers,
-    items,
-  ] = await Promise.all([
+// export async function getPurchaseSummary(): Promise<PurchaseSummary> {
+//   const [
+//     purchases,
+//     suppliers,
+//     items,
+//   ] = await Promise.all([
+//     db.orm.public.Purchase.all(),
+//     db.orm.public.Supplier.all(),
+//     db.orm.public.PurchaseItem.all(),
+//   ]);
+
+//   const totalCases = items.reduce(
+//     (sum, item) => sum.plus(decimal(item.caseQuantity)),
+//     decimal(0),
+//   );
+
+//   const totalUnits = items.reduce(
+//     (sum, item) => sum.plus(decimal(item.baseQuantity)),
+//     decimal(0),
+//   );
+
+//   const totalPurchaseValue = purchases
+//     .filter((p) => p.status === PURCHASE_STATUS.POSTED)
+//     .reduce(
+//       (sum, purchase) =>
+//         sum.plus(decimal(purchase.totalAmount)),
+//       decimal(0),
+//     );
+
+//   return {
+//     totalPurchases: purchases.length,
+//     totalSuppliers: suppliers.filter((s) => s.isActive).length,
+//     totalCases: numberString(totalCases),
+//     totalUnits: numberString(totalUnits),
+//     totalPurchaseValue: numberString(totalPurchaseValue),
+//     draftPurchases: purchases.filter(
+//       (p) => p.status === PURCHASE_STATUS.DRAFT,
+//     ).length,
+//     postedPurchases: purchases.filter(
+//       (p) => p.status === PURCHASE_STATUS.POSTED,
+//     ).length,
+//   };
+// }
+
+export async function getPurchaseSummary(
+  period: PurchaseListQuery["period"] = "thisMonth",
+): Promise<PurchaseSummary> {
+  const [purchases, items] = await Promise.all([
     db.orm.public.Purchase.all(),
-    db.orm.public.Supplier.all(),
     db.orm.public.PurchaseItem.all(),
   ]);
 
-  const totalCases = items.reduce(
+  const { fromDate, toDate } = getPurchasePeriodRange(
+    period ?? "thisMonth",
+  );
+
+  const filteredPurchases = purchases.filter((purchase) => {
+    const purchaseDate = new Date(purchase.purchaseDate);
+
+    if (fromDate && purchaseDate < fromDate) {
+      return false;
+    }
+
+    if (toDate && purchaseDate > toDate) {
+      return false;
+    }
+
+    return true;
+  });
+
+  // const filteredPurchaseIds = new Set(
+  //   filteredPurchases
+  //     .filter((purchase) => purchase.status === PURCHASE_STATUS.POSTED)
+  //     .map((purchase) => purchase.id),
+  // );
+
+  const filteredPurchaseIds = new Set(
+    filteredPurchases.map((purchase) => purchase.id),
+  );
+
+  const filteredItems  = items.filter((item) =>
+    filteredPurchaseIds.has(item.purchaseId),
+  );
+
+  const totalCases = filteredItems .reduce(
     (sum, item) => sum.plus(decimal(item.caseQuantity)),
     decimal(0),
   );
 
-  const totalUnits = items.reduce(
+  const totalUnits = filteredItems .reduce(
     (sum, item) => sum.plus(decimal(item.baseQuantity)),
     decimal(0),
   );
 
-  const totalPurchaseValue = purchases
-    .filter((p) => p.status === PURCHASE_STATUS.POSTED)
+  const totalPurchaseValue = filteredPurchases
+    .filter((purchase) => purchase.status === PURCHASE_STATUS.POSTED)
     .reduce(
       (sum, purchase) =>
         sum.plus(decimal(purchase.totalAmount)),
@@ -817,16 +977,15 @@ export async function getPurchaseSummary(): Promise<PurchaseSummary> {
     );
 
   return {
-    totalPurchases: purchases.length,
-    totalSuppliers: suppliers.filter((s) => s.isActive).length,
+    totalPurchases: filteredPurchases.length,
     totalCases: numberString(totalCases),
     totalUnits: numberString(totalUnits),
     totalPurchaseValue: numberString(totalPurchaseValue),
-    draftPurchases: purchases.filter(
-      (p) => p.status === PURCHASE_STATUS.DRAFT,
+    draftPurchases: filteredPurchases.filter(
+      (purchase) => purchase.status === PURCHASE_STATUS.DRAFT,
     ).length,
-    postedPurchases: purchases.filter(
-      (p) => p.status === PURCHASE_STATUS.POSTED,
+    postedPurchases: filteredPurchases.filter(
+      (purchase) => purchase.status === PURCHASE_STATUS.POSTED,
     ).length,
   };
 }
@@ -879,6 +1038,13 @@ export async function postPurchase(
           `Invalid purchase quantity for product ${item.productId}.`,
         );
       }
+
+      // Update Product Master selling price when purchase is posted.
+      await tx.orm.public.Product
+        .where({ id: item.productId })
+        .updateFirst({
+          sellingPrice: item.sellingPrice,
+        });
 
       // Effective unit cost includes item-level discount.
       const effectiveUnitCost = incomingCost.dividedBy(

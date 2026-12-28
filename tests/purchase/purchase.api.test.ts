@@ -220,7 +220,29 @@ beforeEach(() => {
 // ============================================
 
 describe("GET /api/v1/purchases", () => {
-  it("returns purchases with summary", async () => {
+  // it("returns purchases with summary", async () => {
+  //   const request = createRequest(
+  //     "http://localhost:3000/api/v1/purchases",
+  //   );
+
+  //   const response = await getPurchases(request);
+  //   const result = await response.json();
+
+  //   expect(response.status).toBe(200);
+  //   expect(result.success).toBe(true);
+
+  //   expect(getPurchasesService).toHaveBeenCalled();
+  //   expect(getPurchaseSummaryService).toHaveBeenCalled();
+
+  //   expect(apiSuccess).toHaveBeenCalledWith(
+  //     "Purchases retrieved successfully.",
+  //     expect.objectContaining({
+  //       summary: expect.any(Object),
+  //     }),
+  //   );
+  // });
+
+  it("returns purchases without summary", async () => {
     const request = createRequest(
       "http://localhost:3000/api/v1/purchases",
     );
@@ -232,12 +254,15 @@ describe("GET /api/v1/purchases", () => {
     expect(result.success).toBe(true);
 
     expect(getPurchasesService).toHaveBeenCalled();
-    expect(getPurchaseSummaryService).toHaveBeenCalled();
+
+    // Summary is fetched through the separate summary endpoint.
+    expect(getPurchaseSummaryService).not.toHaveBeenCalled();
 
     expect(apiSuccess).toHaveBeenCalledWith(
       "Purchases retrieved successfully.",
       expect.objectContaining({
-        summary: expect.any(Object),
+        data: expect.any(Array),
+        pagination: expect.any(Object),
       }),
     );
   });

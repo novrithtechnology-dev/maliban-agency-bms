@@ -111,6 +111,17 @@ export const purchaseListQuerySchema = z.object({
     .enum(["DRAFT", "POSTED", "CANCELLED", "all"])
     .default("all"),
 
+  period: z
+    .enum([
+      "today",
+      "thisWeek",
+      "thisMonth",
+      "threeMonths",
+      "thisYear",
+      "allTime",
+    ])
+    .default("thisMonth"),
+
   fromDate: z.coerce.date().optional(),
 
   toDate: z.coerce.date().optional(),
