@@ -14,6 +14,7 @@ import {
   Search,
   X,
 } from "lucide-react";
+import { toast } from "sonner";
 
 interface SalesRep {
   id: string;
@@ -450,15 +451,22 @@ export default function LoadingSummaryForm() {
 
     const totalQuantity = invoiceQuantity + freeQuantity;
 
-    if (totalQuantity <= 0) {
-      setError("Invoice quantity and Free quantity cannot both be zero.");
-      return;
-    }
+    // if (totalQuantity <= 0) {
+    //   setError("Invoice quantity and Free quantity cannot both be zero.");
+    //   return;
+    // }
+
+    // if (totalQuantity > numeric(product.availableStock)) {
+    //   setError(
+    //     `${product.productName}: Insufficient stock. Available: ${product.availableStock}, Required: ${totalQuantity}.`
+    //   );
+    //   return;
+    // }
 
     if (totalQuantity > numeric(product.availableStock)) {
-      setError(
-        `${product.productName}: Insufficient stock. Available: ${product.availableStock}, Required: ${totalQuantity}.`
-      );
+      toast.error("Insufficient Stock", {
+        description: `${product.productName}: Available ${product.availableStock}, Required ${totalQuantity}.`,
+      });
       return;
     }
 
@@ -484,20 +492,36 @@ export default function LoadingSummaryForm() {
     setProductSearch("");
   }
 
+  // function updateLine(
+  //   localId: string,
+  //   field: keyof LoadingSummaryLine,
+  //   value: string,
+  // ) {
+  //   setLines((previous) =>
+  //     previous.map((line) =>
+  //       line.localId === localId
+  //         ? { ...line, [field]: value }
+  //         : line,
+  //     ),
+  //   );
+  //   setError("");
+  // }
+
   function updateLine(
-    localId: string,
-    field: keyof LoadingSummaryLine,
-    value: string,
-  ) {
-    setLines((previous) =>
-      previous.map((line) =>
-        line.localId === localId
-          ? { ...line, [field]: value }
-          : line,
-      ),
-    );
-    setError("");
-  }
+  localId: string,
+  field: keyof LoadingSummaryLine,
+  value: string,
+) {
+  setLines((previous) =>
+    previous.map((line) =>
+      line.localId === localId
+        ? { ...line, [field]: value }
+        : line,
+    ),
+  );
+
+  setError("");
+}
 
   function removeLine(localId: string) {
     setLines((previous) =>
@@ -527,9 +551,13 @@ export default function LoadingSummaryForm() {
         return "One or more selected products are invalid.";
       }
 
+      // if (line.netStockDeduction > line.availableStock) {
+      //   return `${line.product.productName}: Insufficient stock. Available: ${line.availableStock}, Required: ${line.netStockDeduction}.`;
+      //   }
+
       if (line.netStockDeduction > line.availableStock) {
         return `${line.product.productName}: Insufficient stock. Available: ${line.availableStock}, Required: ${line.netStockDeduction}.`;
-        }
+      }
 
       if (
         numeric(line.caseQuantity) < 0 ||
@@ -580,7 +608,9 @@ export default function LoadingSummaryForm() {
     const validationError = validateForm();
 
     if (validationError) {
-      setError(validationError);
+      toast.error("Validation Error", {
+        description: validationError,
+      });
       return;
     }
 
@@ -659,7 +689,9 @@ export default function LoadingSummaryForm() {
   const validationError = validateForm();
 
   if (validationError) {
-    setError(validationError);
+    toast.error("Validation Error", {
+      description: validationError,
+    });
     return;
   }
 

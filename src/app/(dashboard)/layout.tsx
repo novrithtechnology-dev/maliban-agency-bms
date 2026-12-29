@@ -5,6 +5,7 @@ import { connection } from "next/server";
 
 import { getCurrentUser } from "@/lib/auth/session";
 import DashboardShell from "@/components/dashboard/dashboard-shell";
+import { Toaster } from "sonner";
 
 export default function DashboardLayout({
   children,
@@ -35,8 +36,14 @@ async function AuthenticatedDashboard({
   }
 
   return (
-    <DashboardShell user={user}>
-      {children}
-    </DashboardShell>
+        <><Toaster
+            position="top-center"
+            richColors
+            closeButton
+            duration={4000} />
+          <DashboardShell user={user}>
+            {children}
+          </DashboardShell>
+      </>
   );
 }
