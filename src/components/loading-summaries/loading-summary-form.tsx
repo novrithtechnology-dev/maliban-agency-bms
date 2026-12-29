@@ -448,6 +448,20 @@ export default function LoadingSummaryForm() {
 
     const freeQuantity = numeric(formLine.freeQuantity);
 
+    const totalQuantity = invoiceQuantity + freeQuantity;
+
+    if (totalQuantity <= 0) {
+      setError("Invoice quantity and Free quantity cannot both be zero.");
+      return;
+    }
+
+    if (totalQuantity > numeric(product.availableStock)) {
+      setError(
+        `${product.productName}: Insufficient stock. Available: ${product.availableStock}, Required: ${totalQuantity}.`
+      );
+      return;
+    }
+
     if (invoiceQuantity + freeQuantity <= 0) {
       setError("Invoice quantity and Free quantity cannot both be zero.");
       return;
@@ -482,6 +496,7 @@ export default function LoadingSummaryForm() {
           : line,
       ),
     );
+    setError("");
   }
 
   function removeLine(localId: string) {
@@ -1166,8 +1181,29 @@ export default function LoadingSummaryForm() {
                     />
                   </td>
 
-                  <td className="px-4 py-3 font-semibold text-indigo-700">
+                  {/* <td className="px-4 py-3 font-semibold text-indigo-700">
                     {line.netStockDeduction.toLocaleString("en-LK")}
+                  </td> */}
+
+                  <td className="px-4 py-3">
+                    <p
+                      className={`font-semibold ${
+                        line.netStockDeduction > line.availableStock
+                          ? "text-red-600"
+                          : "text-indigo-700"
+                      }`}
+                    >
+                      {line.netStockDeduction.toLocaleString("en-LK")}
+                    </p>
+
+                    {line.netStockDeduction > line.availableStock && (
+                      <p className="mt-1 text-xs font-medium text-red-600">
+                        Exceeded by{" "}
+                        {(
+                          line.netStockDeduction - line.availableStock
+                        ).toLocaleString("en-LK")}
+                      </p>
+                    )}
                   </td>
 
                   <td className="px-4 py-3 font-semibold text-gray-800">

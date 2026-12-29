@@ -118,7 +118,7 @@ async function main() {
     console.log("Purchase number sequence already exists.");
   }
 
-  console.log("Master data seeding completed.");
+
 
     // Loading Summary Number Sequence
   const existingLoadingSummarySequence = await db.orm.public.NumberSequence
@@ -137,6 +137,26 @@ async function main() {
   } else {
     console.log("Loading Summary number sequence already exists.");
   }
+
+    // External Sales Number Sequence
+  const existingExternalSaleSequence = await db.orm.public.NumberSequence
+    .where({ documentType: "EXTERNAL_SALE" })
+    .first();
+
+  if (!existingExternalSaleSequence) {
+    await db.orm.public.NumberSequence.create({
+      documentType: "EXTERNAL_SALE",
+      prefix: "ESS",
+      currentNumber: BigInt(0),
+      numberLength: 5,
+    });
+
+    console.log("External Sales number sequence created: ESS-00001");
+  } else {
+    console.log("External Sales number sequence already exists.");
+  }
+
+  console.log("Master data seeding completed.");
 }
 
 main()
