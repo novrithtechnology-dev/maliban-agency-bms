@@ -115,6 +115,17 @@ export const externalSaleListQuerySchema = z.object({
   },
 );
 
+export const externalSalePeriodSchema = z.object({
+  period: z.enum([
+    "today",
+    "thisWeek",
+    "thisMonth",
+    "threeMonths",
+    "thisYear",
+    "allTime",
+  ]),
+});
+
 export type ExternalSaleItemSchema = z.infer<
   typeof externalSaleItemSchema
 >;
@@ -126,3 +137,4 @@ export type CreateExternalSaleSchema = z.infer<
 export type UpdateExternalSaleSchema = z.infer<
   typeof updateExternalSaleSchema
 >;
+

@@ -5,6 +5,7 @@ import {
   getExternalSales,
   updateExternalSale,
   deleteExternalSale,
+  getExternalSaleSummary,
 } from "./external-sales.repository";
 
 import type {
@@ -57,4 +58,10 @@ export async function deleteExternalSaleService(id: string) {
   }
 
   return deleteExternalSale(id);
+}
+
+export async function getExternalSaleSummaryService(
+  period: string,
+) {
+  return getExternalSaleSummary(period);
 }

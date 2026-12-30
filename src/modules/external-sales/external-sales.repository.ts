@@ -343,3 +343,107 @@ export async function deleteExternalSale(id: string) {
     return { id };
   });
 }
+
+export async function getExternalSaleSummary(period: string) {
+  const now = new Date();
+
+  const startDate = new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate(),
+  );
+
+  switch (period) {
+    case "today":
+      break;
+
+    case "thisWeek": {
+      const day = startDate.getDay();
+      const diff = day === 0 ? 6 : day - 1;
+
+      startDate.setDate(startDate.getDate() - diff);
+      break;
+    }
+
+    case "thisMonth":
+      startDate.setDate(1);
+      break;
+
+    case "threeMonths":
+      startDate.setMonth(startDate.getMonth() - 3);
+      break;
+
+    case "thisYear":
+      startDate.setMonth(0, 1);
+      break;
+
+    case "allTime":
+      break;
+
+    default:
+      throw new Error("Invalid External Sale period.");
+  }
+
+  const [summaries, items] = await Promise.all([
+    db.orm.public.ExternalSale.all(),
+    db.orm.public.ExternalSaleItem.all(),
+  ]);
+
+  const filteredSummaries =
+    period === "allTime"
+      ? summaries
+      : summaries.filter((summary) => {
+          const date = new Date(summary.summaryDate);
+
+          return date >= startDate && date <= getDateEnd(now);
+        });
+
+  const summaryIds = new Set(
+    filteredSummaries.map((summary) => summary.id),
+  );
+
+  const filteredItems = items.filter((item) =>
+    summaryIds.has(item.externalSaleId),
+  );
+
+  const totals = filteredItems.reduce(
+    (acc, item) => ({
+      grossSale: acc.grossSale.plus(decimal(item.grossSale)),
+      discount: acc.discount.plus(decimal(item.discount)),
+      marketReturn: acc.marketReturn.plus(
+        decimal(item.marketReturn),
+      ),
+      netSale: acc.netSale.plus(decimal(item.netSale)),
+      creditGiven: acc.creditGiven.plus(decimal(item.creditGiven)),
+      cashCollection: acc.cashCollection.plus(
+        decimal(item.cashCollection),
+      ),
+      chequeAmount: acc.chequeAmount.plus(
+        decimal(item.chequeAmount),
+      ),
+    }),
+    {
+      grossSale: decimal(0),
+      discount: decimal(0),
+      marketReturn: decimal(0),
+      netSale: decimal(0),
+      creditGiven: decimal(0),
+      cashCollection: decimal(0),
+      chequeAmount: decimal(0),
+    },
+  );
+
+  return {
+    totalSummaries: filteredSummaries.length,
+    totalDealerEntries: filteredItems.length,
+
+    totalGrossSale: numberString(totals.grossSale),
+    totalDiscount: numberString(totals.discount),
+    totalMarketReturn: numberString(totals.marketReturn),
+    totalNetSale: numberString(totals.netSale),
+
+    totalCreditGiven: numberString(totals.creditGiven),
+    totalCashCollection: numberString(totals.cashCollection),
+    totalChequeAmount: numberString(totals.chequeAmount),
+  };
+}
